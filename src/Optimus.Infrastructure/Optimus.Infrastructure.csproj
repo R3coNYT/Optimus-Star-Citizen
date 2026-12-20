@@ -30,6 +30,31 @@
       recopie %APPDATA%\Optimus d'une machine a l'autre : un jeton en clair partirait avec.
     -->
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+
+    <!--
+      La telemetrie officielle de Star Citizen parle gRPC sur Protocol Buffers, et rien d'autre.
+      Trois paquets, donc, la ou le projet en comptait deux : il n'y a pas de version legere de
+      HTTP/2 plus protobuf qu'on ecrirait soi-meme sans le regretter.
+
+      Grpc.Tools ne part pas dans la publication : il engendre du C# a la compilation et
+      s'arrete la. C'est pourquoi aucun fichier engendre n'est versionne - un champ disparu
+      d'une version du jeu devient une erreur de compilation, ce qui est le plus tot ou
+      quiconque pouvait l'apprendre.
+    -->
+    <PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.32.1" />
+    <PackageReference Include="Grpc.Tools" Version="2.71.0" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Les .proto viennent de CIG et gardent leur licence : voir third_party/starcitizen-sdk.
+      Ils sont lus la ou ils sont, sans copie, pour que la mise a jour reste un remplacement
+      de fichier et rien de plus.
+    -->
+    <Protobuf Include="..\..\third_party\starcitizen-sdk\proto\sc\game\telemetry\v1\*.proto"
+              ProtoRoot="..\..\third_party\starcitizen-sdk\proto"
+              GrpcServices="Client" />
   </ItemGroup>
 
   <ItemGroup>

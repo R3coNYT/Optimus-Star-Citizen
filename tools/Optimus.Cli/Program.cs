@@ -57,6 +57,8 @@ public static class Program
         bool unbindRequested = args.Contains("--unbind", StringComparer.OrdinalIgnoreCase);
         string? unbindTarget = OptionValue(args, "--unbind");
         bool resetBindings = args.Contains("--reset-bindings", StringComparer.OrdinalIgnoreCase);
+        bool telemetry = args.Contains("--telemetry", StringComparer.OrdinalIgnoreCase);
+        string? passphrase = OptionValue(args, "--telemetry");
         string? exportPath = OptionValue(args, "--export-layout");
         string[] rest = args.Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToArray();
 
@@ -215,6 +217,11 @@ public static class Program
 
         FastIntentMatcher matcher = new(catalog.Value);
         CommandExecutor executor = new(catalog.Value, profile.Value, engine, matcher);
+
+        if (telemetry)
+        {
+            return await TelemetryAsync(passphrase).ConfigureAwait(false);
+        }
 
         if (args.Contains("--listen", StringComparer.OrdinalIgnoreCase))
         {
@@ -443,6 +450,152 @@ public static class Program
     /// d'une seule ligne aurait alourdi les trois pour n'en servir qu'une.
     /// </summary>
     private static string _userProfilePath = string.Empty;
+
+    /// <summary>
+    /// Sonde la télémétrie officielle du jeu, et n'en fait rien d'autre que la montrer.
+    ///
+    /// C'est volontairement une sonde et non une intégration. CIG prévient que son API peut
+    /// changer d'une version du jeu à l'autre sans compatibilité ascendante ; modéliser les
+    /// trames d'après la seule lecture du .proto serait bâtir sur ce qu'on croit avoir compris.
+    /// Celle-ci montre ce qui arrive réellement, et c'est sur ces trames-là qu'on modélisera.
+    ///
+    /// Elle ne déclenche rien dans le jeu : elle liste les actions disponibles, puis lit.
+    /// </summary>
+    private static async Task<int> TelemetryAsync(string? passphrase)
+    {
+        if (string.IsNullOrWhiteSpace(passphrase))
+        {
+            Console.Error.WriteLine(
+                "Phrase de passe attendue : --telemetry <phrase>" + Environment.NewLine
+                + Environment.NewLine
+                + "Elle s'affiche dans le jeu, Options > Comms, FOIP, VR & Head Tracking," + Environment.NewLine
+                + "une fois « Game Telemetry » mis a Yes.");
+
+            return 2;
+        }
+
+        Console.WriteLine($"==> 127.0.0.1:{StarCitizenTelemetry.DefaultPort}");
+
+        await using StarCitizenTelemetry telemetry = new(passphrase);
+
+        using CancellationTokenSource stop = new();
+
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;
+            stop.Cancel();
+        };
+
+        // La liste d'abord : elle echoue exactement comme le flux, mais sans rien changer dans
+        // le jeu, et elle dit d'un coup si la phrase de passe vaut quelque chose.
+        var (outcome, actions) = await telemetry.ListActionsAsync(stop.Token).ConfigureAwait(false);
+
+        if (!outcome.Succeeded)
+        {
+            Console.Error.WriteLine(Advice(outcome));
+            return 1;
+        }
+
+        Console.WriteLine($"    {actions.Count} action(s) declenchables");
+
+        foreach (var group in actions.GroupBy(a => a.Category).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            Console.WriteLine($"      [{group.Key}] {group.Count()}");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("    Ctrl+C pour arreter.");
+        Console.WriteLine();
+
+        long seen = 0;
+
+        await foreach (var frame in telemetry.StreamAsync(stop.Token).ConfigureAwait(false))
+        {
+            seen++;
+
+            // Une trame sur vingt : a 20 Hz, le reste defile trop vite pour etre lu, et
+            // l'interet est de voir ce que PORTE une trame, pas d'en compter.
+            if (seen % 20 != 1)
+            {
+                continue;
+            }
+
+            Console.WriteLine(Describe(frame));
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"    {seen} trame(s) recues.");
+
+        return 0;
+    }
+
+    /// <summary>Une trame, reduite a ce qui se lit d'un coup d'oeil.</summary>
+    private static string Describe(Sc.Game.Telemetry.V1.TelemetryStreamResponse frame)
+    {
+        System.Text.StringBuilder line = new();
+
+        line.Append($"#{frame.Header?.Sequence,-8} ");
+        line.Append($"{frame.Game?.State} ");
+
+        if (frame.Game is { MenuOpen: true })
+        {
+            line.Append("[menu] ");
+        }
+
+        if (frame.Vehicle?.State is { } vehicle)
+        {
+            line.Append($"| {vehicle.Name} ");
+            line.Append($"feux {(vehicle.LightsEnabled ? "on" : "off")} ");
+
+            if (vehicle.Doors is { } doors)
+            {
+                line.Append($"portes {doors.OpenState} ");
+            }
+
+            if (vehicle.MasterMode is { } mode)
+            {
+                line.Append($"mode {mode.Mode}{(mode.Spooled ? string.Empty : " (spool)")} ");
+            }
+
+            if (vehicle.Shields is { } shields)
+            {
+                line.Append($"boucliers {shields.Level:P0} ");
+            }
+
+            if (vehicle.Power is { } power)
+            {
+                line.Append($"alim {(power.Powerplants ? "R" : "-")}{(power.Engines ? "M" : "-")}");
+                line.Append($"{(power.Weapons ? "A" : "-")}{(power.ShieldGenerators ? "B" : "-")} ");
+            }
+        }
+        else
+        {
+            line.Append("| a pied ");
+        }
+
+        return line.ToString();
+    }
+
+    /// <summary>Ce que le pilote doit faire, selon ce qui a echoue.</summary>
+    private static string Advice(TelemetryOutcome outcome) => outcome.Fault switch
+    {
+        TelemetryFault.Unreachable =>
+            "Rien n'ecoute sur le port." + Environment.NewLine
+            + "Le jeu est-il lance, et « Game Telemetry » mis a Yes dans ses options ?",
+
+        TelemetryFault.Rejected =>
+            "Le jeu repond, mais refuse cette phrase de passe." + Environment.NewLine
+            + "Relisez-la dans Options > Comms, FOIP, VR & Head Tracking.",
+
+        TelemetryFault.Throttled =>
+            "Trop de phrases de passe fausses coup sur coup." + Environment.NewLine
+            + "Le jeu refuse tout pendant une seconde, meme la bonne. Reessayez.",
+
+        TelemetryFault.NoPassphrase =>
+            "Le jeu n'a pas encore de phrase de passe a donner.",
+
+        _ => $"Echec : {outcome.Message}",
+    };
 
     private static async Task RunAsync(
         CommandExecutor executor,
