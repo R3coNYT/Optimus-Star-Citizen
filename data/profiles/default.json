@@ -77,6 +77,22 @@
     "port": 8731,
     "executions_per_minute": 30
   },
+  "telemetry": {
+    "notes": [
+      "Telemetrie officielle de Star Citizen, DESACTIVEE par defaut. Tout fonctionne sans elle :",
+      "sans telemetrie, Optimus suppose l'etat des bascules d'apres celles qu'il a lui-meme",
+      "commutees, exactement comme avant son existence. L'activer ne fait qu'echanger ces",
+      "suppositions contre des mesures, la ou le jeu en fournit.",
+      "Cote jeu : Options > Comms, FOIP, VR & Head Tracking > Game Telemetry = Yes. La phrase de",
+      "passe s'affiche juste en dessous.",
+      "La PHRASE DE PASSE N'EST PAS ICI, et ne doit jamais y etre : ce fichier voyage sur cle USB",
+      "(D49). Elle est chiffree par DPAPI dans %APPDATA%/Optimus/telemetry, comme le jeton de",
+      "l'API locale (D68).",
+      "Le port 2942 vient du .proto de CIG. Le service n'ecoute que la boucle locale."
+    ],
+    "enabled": false,
+    "port": 2942
+  },
   "safety": {
     "simulation_mode": false,
     "require_game_foreground": true,

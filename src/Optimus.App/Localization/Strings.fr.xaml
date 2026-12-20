@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   Les mots de l'interface, en francais.
 
   Un dictionnaire de ressources plutot qu'un fichier .resx : WPF sait en echanger un
@@ -271,6 +271,19 @@
   <sys:String x:Key="Settings.ApiOff">Éteinte.</sys:String>
   <sys:String x:Key="Settings.ApiOnExplanation">N'écoute que 127.0.0.1 : Windows refuse à un programme sans droits administrateur d'écouter sur le réseau, et Optimus n'en a pas. Elle transporte des intentions, jamais des touches — on désigne une commande du catalogue, et l'exécution repasse par la même garde que la voix. Le jeton est chiffré au compte Windows courant.</sys:String>
   <sys:String x:Key="Settings.ApiOffExplanation">Éteinte. Rien n'écoute, pas même sur cette machine. À activer pour brancher un Stream Deck, un bot Discord ou un overlay — chacun devra présenter le jeton.</sys:String>
+  <sys:String x:Key="Settings.TELEMETRIEDUJEU">TÉLÉMÉTRIE DU JEU</sys:String>
+  <sys:String x:Key="Settings.TelemetryUse">Lire l'état réel du vaisseau</sys:String>
+  <sys:String x:Key="Settings.PhraseDePasse">Phrase de passe</sys:String>
+  <sys:String x:Key="Settings.TelemetryHowTo">Dans le jeu : Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. La phrase de passe s'affiche juste en dessous. Elle est chiffrée au compte Windows courant, jamais écrite dans vos profils.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus demande son état au jeu au lieu de le supposer : feux, portes, alimentation, boucliers, mode principal. « Éteins les lumières » sait alors si elles sont allumées, même si vous les avez commutées au clavier. Ne lit rien d'autre, n'envoie rien, et ne sort pas de cette machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOffExplanation">Éteinte. Optimus suppose l'état des bascules d'après celles qu'il a lui-même commutées — exactement comme il l'a toujours fait. Rien à installer, rien à configurer dans le jeu. À activer pour troquer ces suppositions contre des mesures.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOff">Éteinte.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOffPendingSave">Éteinte. Enregistrez pour la démarrer.</sys:String>
+  <sys:String x:Key="Settings.TelemetryNoPassphrase">Demandée, mais sans phrase de passe à présenter.</sys:String>
+  <sys:String x:Key="Settings.TelemetryWaiting">En attente du jeu. Lancez Star Citizen, ou vérifiez que Game Telemetry est à Yes.</sys:String>
+  <sys:String x:Key="Settings.TelemetryRefused">Phrase de passe refusée par le jeu. Recopiez celle qu'il affiche, puis enregistrez.</sys:String>
+  <sys:String x:Key="Settings.TelemetryLiveShip">En direct : {0}</sys:String>
+  <sys:String x:Key="Settings.TelemetryLiveOnFoot">En direct. À pied : aucun vaisseau à lire.</sys:String>
 
 
   <!-- Macros : etapes et conditions -->

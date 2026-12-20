@@ -423,6 +423,11 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         _runtime.ApplyWhisperSettings();
 
         await _runtime.ApplyApiSettingsAsync().ConfigureAwait(true);
+
+        // Le lien de telemetrie se leve en meme temps. S'il est eteint - le defaut - cet appel ne
+        // fait rien du tout : c'est le point entier de l'optionalite.
+        await _runtime.ApplyTelemetrySettingsAsync().ConfigureAwait(true);
+
         await Settings.LoadVoicesAsync().ConfigureAwait(true);
     }
 
@@ -664,6 +669,11 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     private void RefreshGame()
     {
         GameStatus status = _runtime.Detector.Detect();
+
+        // Avant le retour anticipe ci-dessous : le lien de telemetrie change d'etat sans que le
+        // processus du jeu bouge - une case decochee dans les options du jeu, une phrase de passe
+        // regeneree - et l'affichage doit suivre ces changements-la aussi.
+        Settings.RefreshTelemetry();
 
         if (status.IsRunning == _game.IsRunning
             && status.IsForeground == _game.IsForeground

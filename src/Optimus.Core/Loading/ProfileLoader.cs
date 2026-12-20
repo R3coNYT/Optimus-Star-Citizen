@@ -14,6 +14,10 @@ namespace Optimus.Core.Loading;
 /// <param name="SimulationMode">Mode simulation actif au démarrage.</param>
 /// <param name="RequireGameForeground">Exiger le focus du jeu avant d'envoyer une entrée.</param>
 /// <param name="ConfirmDangerous">Confirmer les commandes marquées dangereuses.</param>
+/// <param name="Telemetry">
+/// Télémétrie officielle du jeu. Éteinte par défaut : tout fonctionne sans elle, et la phrase de
+/// passe ne figure pas ici — c'est un secret, il est chiffré à part.
+/// </param>
 public sealed record UserProfile(
     string Id,
     string DisplayName,
@@ -27,7 +31,8 @@ public sealed record UserProfile(
     Ai.AiSettings? Ai = null,
     string? ActiveBindingProfile = null,
     Api.ApiSettings? Api = null,
-    Speech.WhisperSettings? Whisper = null)
+    Speech.WhisperSettings? Whisper = null,
+    Game.TelemetrySettings? Telemetry = null)
 {
     public static UserProfile Default { get; } =
         new("default", "Pilote", "optimus", VoiceInputSettings.Default);
@@ -86,7 +91,8 @@ public static class ProfileLoader
             ReadAi(root),
             GetString(root, "active_binding_profile"),
             ReadApi(root),
-            ReadWhisper(root));
+            ReadWhisper(root),
+            ReadTelemetry(root));
 
         return new LoadResult<UserProfile>(profile, issues);
     }
@@ -135,6 +141,19 @@ public static class ProfileLoader
     /// <summary>
     /// Lit la section « api ». Absente, l'API reste éteinte — c'est le défaut voulu.
     /// </summary>
+    private static Game.TelemetrySettings ReadTelemetry(JsonElement root)
+    {
+        if (!root.TryGetProperty("telemetry", out JsonElement telemetry)
+            || telemetry.ValueKind != JsonValueKind.Object)
+        {
+            return Game.TelemetrySettings.Disabled;
+        }
+
+        return new Game.TelemetrySettings(
+            GetBool(telemetry, "enabled") ?? false,
+            GetInt(telemetry, "port") ?? Game.TelemetrySettings.Disabled.Port);
+    }
+
     private static Api.ApiSettings ReadApi(JsonElement root)
     {
         if (!root.TryGetProperty("api", out JsonElement api) || api.ValueKind != JsonValueKind.Object)

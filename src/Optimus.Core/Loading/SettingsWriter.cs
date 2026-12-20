@@ -147,6 +147,27 @@ public static class SettingsWriter
         });
     }
 
+    /// <summary>
+    /// Écrit les réglages de la télémétrie.
+    ///
+    /// <b>La phrase de passe n'est pas écrite ici</b>, et c'est le point entier : ce fichier
+    /// voyage sur clé USB (D49). Elle passe par <c>TelemetryVault</c>, chiffrée au compte Windows
+    /// courant, exactement comme les jetons de l'API locale.
+    /// </summary>
+    public static void SaveTelemetry(string profilePath, Game.TelemetrySettings settings)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(profilePath);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        Patch(profilePath, root =>
+        {
+            JsonObject telemetry = Section(root, "telemetry");
+
+            telemetry["enabled"] = settings.Enabled;
+            telemetry["port"] = settings.Port;
+        });
+    }
+
     /// <summary>Écrit les réglages de l'étage conversationnel.</summary>
     public static void SaveAi(string profilePath, Ai.AiSettings settings)
     {

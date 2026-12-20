@@ -136,6 +136,72 @@ public sealed class SettingsWriterTests : IDisposable
         Assert.DoesNotContain(@"\u00", text, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Le reglage de telemetrie s'ecrit, se relit, et n'emporte rien avec lui.
+    /// </summary>
+    [Fact]
+    public void Ecrire_la_telemetrie_preserve_le_reste_du_profil()
+    {
+        string path = Copy(Path.Combine("data", "profiles", "default.json"), "profile.json");
+
+        SettingsWriter.SaveTelemetry(path, new Core.Game.TelemetrySettings(Enabled: true, Port: 2942));
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        JsonElement root = document.RootElement;
+
+        Assert.True(root.GetProperty("telemetry").GetProperty("enabled").GetBoolean());
+        Assert.Equal(2942, root.GetProperty("telemetry").GetProperty("port").GetInt32());
+
+        // Le reste du profil est toujours la.
+        Assert.True(root.TryGetProperty("voice_input", out _));
+        Assert.True(root.TryGetProperty("preferred_copilot", out _));
+    }
+
+    /// <summary>
+    /// <b>La phrase de passe ne doit jamais atterrir dans le profil</b>, quoi qu'il arrive : ce
+    /// fichier voyage sur cle USB (D49). Aucune surcharge de SaveTelemetry ne la prend, et cet
+    /// essai fige cette absence pour que personne ne l'ajoute par commodite.
+    /// </summary>
+    [Fact]
+    public void La_phrase_de_passe_n_entre_pas_dans_le_profil()
+    {
+        string path = Copy(Path.Combine("data", "profiles", "default.json"), "profile.json");
+
+        SettingsWriter.SaveTelemetry(path, new Core.Game.TelemetrySettings(Enabled: true));
+
+        string written = File.ReadAllText(path);
+
+        Assert.DoesNotContain("passphrase", written, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("phrase_de_passe", written, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Un profil sans section « telemetry » vaut telemetrie eteinte.</summary>
+    [Fact]
+    public void Un_profil_sans_telemetrie_la_laisse_eteinte()
+    {
+        string path = Path.Combine(_directory, "nu.json");
+        File.WriteAllText(path, """{ "id": "nu", "preferred_copilot": "optimus" }""");
+
+        UserProfile profile = ProfileLoader.Load(path).Value;
+
+        Assert.False((profile.Telemetry ?? Core.Game.TelemetrySettings.Disabled).Enabled);
+    }
+
+    /// <summary>Ce qui est ecrit se relit a l'identique.</summary>
+    [Fact]
+    public void La_telemetrie_fait_l_aller_retour()
+    {
+        string path = Copy(Path.Combine("data", "profiles", "default.json"), "profile.json");
+
+        SettingsWriter.SaveTelemetry(path, new Core.Game.TelemetrySettings(Enabled: true, Port: 3000));
+
+        Core.Game.TelemetrySettings reloaded =
+            ProfileLoader.Load(path).Value.Telemetry ?? Core.Game.TelemetrySettings.Disabled;
+
+        Assert.True(reloaded.Enabled);
+        Assert.Equal(3000, reloaded.Port);
+    }
+
     private string Copy(string relative, string name)
     {
         string source = Path.Combine(TestData.RepositoryRoot, relative);

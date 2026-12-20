@@ -1,0 +1,106 @@
+using Optimus.Core.Game;
+using Sc.Game.Telemetry.V1;
+
+namespace Optimus.Infrastructure.Game;
+
+/// <summary>
+/// Traduit une trame de CIG en un <see cref="ShipSnapshot"/>.
+///
+/// <b>Le seul fichier d'Optimus qui connaisse la forme des trames.</b> C'est tout son intérêt :
+/// CIG annonce une API susceptible de changer sans compatibilité ascendante d'une version du jeu
+/// à l'autre, et quand ce jour viendra il n'y aura qu'ici à regarder. Le moteur, lui, ne voit
+/// jamais que des <c>bool?</c>.
+///
+/// <b>Ce qui n'est pas traduit est volontairement laissé de côté.</b> La trame porte la VRAM, la
+/// latence serveur, les contrats en cours, les constantes du vaisseau, la position du joueur. Rien
+/// de tout cela ne sert à décider si « éteins les lumières » a quelque chose à éteindre, et un
+/// moteur qui en disposerait finirait par s'en servir.
+/// </summary>
+internal static class TelemetryMapping
+{
+    /// <summary>
+    /// Rend l'instantané correspondant, ou <see cref="ShipSnapshot.Nothing"/> si le joueur n'est
+    /// pas en jeu — au menu, en chargement, ou à pied.
+    /// </summary>
+    public static ShipSnapshot Read(TelemetryStreamResponse frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+
+        bool inGame = frame.Game?.State == GameState.InGame;
+
+        // A pied, la trame n'a pas de vehicule : il n'y a rien a observer, et le dire est plus
+        // honnete que de rendre un vaisseau dont tous les champs seraient faux.
+        if (!inGame || frame.Vehicle?.State is not VehicleState vehicle)
+        {
+            return ShipSnapshot.Nothing with { InGame = inGame };
+        }
+
+        VehiclePowerState? power = vehicle.Power;
+        VehicleFlightState? flight = vehicle.Flight?.State;
+        VehicleDoorState? doors = vehicle.Doors;
+
+        return new ShipSnapshot(
+            VehicleName: string.IsNullOrWhiteSpace(vehicle.Name) ? vehicle.ClassName : vehicle.Name,
+            InGame: true,
+            InVehicle: true,
+            LightsOn: vehicle.LightsEnabled,
+            DoorsOpen: Opened(doors),
+            DoorsLocked: Locked(doors),
+            Powerplants: power?.Powerplants,
+            Engines: power?.Engines,
+            Weapons: power?.Weapons,
+            Coolers: power?.Coolers,
+            LifeSupport: power?.LifeSupport,
+            ShieldGenerators: power?.ShieldGenerators,
+            Shields: power?.ShieldEmitters,
+            Gear: Deployed(flight?.Gear),
+            Vtol: Deployed(flight?.Vtol),
+            MasterMode: Mode(vehicle.MasterMode?.Mode),
+            MasterModeSpooled: vehicle.MasterMode?.Spooled ?? true,
+            Landed: flight?.IsLanded,
+            Health: vehicle.HasHealth ? vehicle.Health : null,
+            ShieldLevel: vehicle.Shields?.Level,
+            QuantumActive: Traveling(vehicle.QuantumTravel?.State));
+    }
+
+    private static bool? Opened(VehicleDoorState? doors) => doors?.OpenState switch
+    {
+        VehicleDoorState.Types.DoorOpenState.Opened => true,
+        VehicleDoorState.Types.DoorOpenState.Closed => false,
+        _ => null,
+    };
+
+    private static bool? Locked(VehicleDoorState? doors) => doors?.LockState switch
+    {
+        VehicleDoorState.Types.DoorLockState.Locked => true,
+        VehicleDoorState.Types.DoorLockState.Unlocked => false,
+        _ => null,
+    };
+
+    private static Deployment Deployed(VehicleComponentDeploymentState? state) => state switch
+    {
+        VehicleComponentDeploymentState.Retracted => Deployment.Retracted,
+        VehicleComponentDeploymentState.Deploying => Deployment.Deploying,
+        VehicleComponentDeploymentState.Deployed => Deployment.Deployed,
+        VehicleComponentDeploymentState.Retracting => Deployment.Retracting,
+        _ => Deployment.Unknown,
+    };
+
+    private static ShipMasterMode Mode(VehicleMasterMode? mode) => mode switch
+    {
+        VehicleMasterMode.Navigation => ShipMasterMode.Navigation,
+        VehicleMasterMode.Scm => ShipMasterMode.Scm,
+        VehicleMasterMode.Stealth => ShipMasterMode.Stealth,
+        _ => ShipMasterMode.Unknown,
+    };
+
+    /// <summary>
+    /// Le quantum est-il « en train de se passer » ?
+    ///
+    /// L'alignement compte autant que le voyage : c'est déjà une manœuvre engagée, et un copilote
+    /// qui annoncerait « quantum inactif » pendant le calibrage dirait une chose fausse au moment
+    /// précis où le pilote attend le contraire.
+    /// </summary>
+    private static bool Traveling(QuantumTravelState? state) =>
+        state is QuantumTravelState.Aligning or QuantumTravelState.Traveling;
+}

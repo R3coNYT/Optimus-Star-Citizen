@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   The words of the interface, in English.
 
   This dictionary is merged ON TOP of the French one, never instead of it. A key nobody
@@ -275,6 +275,19 @@
   <sys:String x:Key="Settings.ApiOff">Off.</sys:String>
   <sys:String x:Key="Settings.ApiOnExplanation">Listens on 127.0.0.1 only: Windows refuses network listening to a program without administrator rights, and Optimus has none. It carries intents, never keystrokes — you name a command from the catalogue, and execution goes through the same guard as your voice. The token is encrypted to the current Windows account.</sys:String>
   <sys:String x:Key="Settings.ApiOffExplanation">Off. Nothing is listening, not even on this machine. Switch it on to plug in a Stream Deck, a Discord bot or an overlay — each will have to present the token.</sys:String>
+  <sys:String x:Key="Settings.TELEMETRIEDUJEU">GAME TELEMETRY</sys:String>
+  <sys:String x:Key="Settings.TelemetryUse">Read the ship's real state</sys:String>
+  <sys:String x:Key="Settings.PhraseDePasse">Passphrase</sys:String>
+  <sys:String x:Key="Settings.TelemetryHowTo">In the game: Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. The passphrase appears just below it. It is encrypted to the current Windows account, never written into your profiles.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, master mode. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOffExplanation">Off. Optimus assumes toggle states from the ones it switched itself — exactly as it always has. Nothing to install, nothing to set up in the game. Turn it on to trade those assumptions for measurements.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOff">Off.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOffPendingSave">Off. Save to start it.</sys:String>
+  <sys:String x:Key="Settings.TelemetryNoPassphrase">Requested, but there is no passphrase to present.</sys:String>
+  <sys:String x:Key="Settings.TelemetryWaiting">Waiting for the game. Launch Star Citizen, or check that Game Telemetry is set to Yes.</sys:String>
+  <sys:String x:Key="Settings.TelemetryRefused">The game refused the passphrase. Copy the one it displays, then save.</sys:String>
+  <sys:String x:Key="Settings.TelemetryLiveShip">Live: {0}</sys:String>
+  <sys:String x:Key="Settings.TelemetryLiveOnFoot">Live. On foot: no ship to read.</sys:String>
 
 
   <!-- Macros : etapes et conditions -->

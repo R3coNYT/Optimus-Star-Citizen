@@ -15,6 +15,7 @@ using Optimus.Core.Personality;
 using Optimus.Infrastructure.Hosting;
 using Optimus.Infrastructure.Input;
 using Optimus.Infrastructure.Api;
+using Optimus.Infrastructure.Game;
 using Optimus.Infrastructure.Speech;
 
 namespace Optimus.App.ViewModels;
@@ -62,6 +63,8 @@ public sealed class SettingsViewModel : ObservableObject
     private bool _apiEnabled;
     private int _apiPort = 8731;
     private int _apiRate = 30;
+    private bool _telemetryEnabled;
+    private string _telemetryPassphrase = string.Empty;
     private bool _dirty;
     private string? _language;
 
@@ -603,6 +606,91 @@ public sealed class SettingsViewModel : ObservableObject
     public string ApiExplanation =>
         Localization.Localizer.T(ApiEnabled ? "Settings.ApiOnExplanation" : "Settings.ApiOffExplanation");
 
+    /// <summary>
+    /// Le pilote veut-il la télémétrie du jeu ?
+    ///
+    /// Décochée par défaut, et le rester n'enlève rien : Optimus continue de supposer l'état des
+    /// bascules comme il l'a toujours fait. Cocher ne fait qu'échanger des suppositions contre des
+    /// mesures, là où le jeu en fournit.
+    /// </summary>
+    public bool TelemetryEnabled
+    {
+        get => _telemetryEnabled;
+        set
+        {
+            if (Track(ref _telemetryEnabled, value))
+            {
+                Raise(nameof(TelemetryExplanation));
+                Raise(nameof(TelemetryState));
+            }
+        }
+    }
+
+    /// <summary>
+    /// La phrase de passe affichée par le jeu.
+    ///
+    /// Elle ne part pas dans le profil : <c>TelemetryVault</c> la chiffre au compte Windows
+    /// courant, parce que <c>data/</c> voyage sur clé USB (D49).
+    /// </summary>
+    public string TelemetryPassphrase
+    {
+        get => _telemetryPassphrase;
+        set => Track(ref _telemetryPassphrase, value ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Où en est réellement le lien, et non ce que le réglage demande.
+    ///
+    /// La distinction est tout l'intérêt de cette ligne : une case cochée et un jeu fermé ne
+    /// produisent aucune télémétrie, et le pilote a le droit de le voir écrit plutôt que de le
+    /// déduire d'un vaisseau qui ne réagit pas.
+    /// </summary>
+    public string TelemetryState
+    {
+        get
+        {
+            Core.Game.ShipSnapshot ship = _runtime.Telemetry.Snapshot;
+
+            return _runtime.Telemetry.Phase switch
+            {
+                TelemetryPhase.Live when ship.InVehicle =>
+                    Localization.Localizer.T("Settings.TelemetryLiveShip", ship.VehicleName),
+
+                TelemetryPhase.Live =>
+                    Localization.Localizer.T("Settings.TelemetryLiveOnFoot"),
+
+                TelemetryPhase.Refused =>
+                    Localization.Localizer.T("Settings.TelemetryRefused"),
+
+                TelemetryPhase.Unconfigured =>
+                    Localization.Localizer.T("Settings.TelemetryNoPassphrase"),
+
+                TelemetryPhase.Waiting =>
+                    Localization.Localizer.T("Settings.TelemetryWaiting"),
+
+                _ => Localization.Localizer.T(
+                    TelemetryEnabled ? "Settings.TelemetryOffPendingSave" : "Settings.TelemetryOff"),
+            };
+        }
+    }
+
+    /// <summary>Ce que la télémétrie change, et ce qu'elle demande en échange.</summary>
+    public string TelemetryExplanation => Localization.Localizer.T(
+        TelemetryEnabled ? "Settings.TelemetryOnExplanation" : "Settings.TelemetryOffExplanation");
+
+    /// <summary>
+    /// Rafraîchit l'état affiché du lien.
+    ///
+    /// Appelée par la minuterie de l'écran principal plutôt que branchée sur l'événement du lien :
+    /// celui-ci se déclenche sur un fil de fond, et deux secondes suffisent amplement pour une
+    /// ligne de texte dans un onglet de réglages. Un abonnement croisé apporterait un
+    /// désabonnement à oublier, et rien d'autre.
+    /// </summary>
+    public void RefreshTelemetry()
+    {
+        Raise(nameof(TelemetryState));
+    }
+
     public bool AiEnabled
     {
         get => _aiEnabled;
@@ -799,6 +887,12 @@ public sealed class SettingsViewModel : ObservableObject
         _apiPort = api.Port;
         _apiRate = api.ExecutionsPerMinute;
 
+        Core.Game.TelemetrySettings telemetry =
+            _runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled;
+
+        _telemetryEnabled = telemetry.Enabled;
+        _telemetryPassphrase = Optimus.Infrastructure.Game.TelemetryVault.Load() ?? string.Empty;
+
         AiSettings ai = _runtime.User.Ai ?? AiSettings.Disabled;
         _aiEnabled = ai.Enabled;
         _aiProvider = ai.Provider;
@@ -866,6 +960,16 @@ public sealed class SettingsViewModel : ObservableObject
         SettingsWriter.SaveApi(_runtime.ProfilePath, new ApiSettings(
             ApiEnabled, Math.Clamp(ApiPort, 1024, 65535), Math.Max(1, ApiRate)));
 
+        // La phrase de passe d'abord, le reglage ensuite : ApplyTelemetrySettingsAsync relit le
+        // coffre, et l'ordre inverse allumerait le lien avec l'ancienne phrase.
+        Optimus.Infrastructure.Game.TelemetryVault.Save(TelemetryPassphrase);
+
+        // Le port n'est pas expose a l'ecran : 2942 vient du .proto de CIG, et un pilote qui
+        // aurait besoin d'en changer saura editer son profil. On reconduit donc celui du fichier.
+        SettingsWriter.SaveTelemetry(_runtime.ProfilePath, new Core.Game.TelemetrySettings(
+            TelemetryEnabled,
+            (_runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled).Port));
+
         SettingsWriter.SaveAi(_runtime.ProfilePath, new AiSettings(
             AiEnabled, AiProvider.Trim(), AiEndpoint.Trim(), AiModel.Trim(), Math.Max(1, AiBudget)));
 
@@ -876,6 +980,7 @@ public sealed class SettingsViewModel : ObservableObject
         _runtime.ApplyWhisperSettings();
 
         await _runtime.ApplyApiSettingsAsync().ConfigureAwait(true);
+        await _runtime.ApplyTelemetrySettingsAsync().ConfigureAwait(true);
 
         IsDirty = false;
         RaiseAll();
@@ -1217,6 +1322,8 @@ public sealed class SettingsViewModel : ObservableObject
             nameof(WhisperAvailable), nameof(WhisperExplanation),
             nameof(ApiEnabled), nameof(ApiPort), nameof(ApiRate), nameof(ApiAddress),
             nameof(ApiTokenSecret), nameof(ApiState), nameof(ApiExplanation),
+            nameof(TelemetryEnabled), nameof(TelemetryPassphrase), nameof(TelemetryState),
+            nameof(TelemetryExplanation),
             nameof(AiEnabled), nameof(AiProvider), nameof(AiEndpoint), nameof(AiModel),
             nameof(AiBudget), nameof(AiExplanation), nameof(AiProbe),
         })

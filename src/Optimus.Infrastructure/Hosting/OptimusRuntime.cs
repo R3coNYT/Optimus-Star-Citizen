@@ -12,6 +12,7 @@ using Optimus.Core.Domain.Copilots;
 using Optimus.Core.Domain.Personality;
 using Optimus.Core.Domain.Profiles;
 using Optimus.Core.Execution;
+using Optimus.Core.Game;
 using Optimus.Core.Intent;
 using Optimus.Core.Loading;
 using Optimus.Core.Localization;
@@ -102,6 +103,11 @@ public sealed class OptimusRuntime : IAsyncDisposable
             _model = new HttpLanguageModel(ai);
             Conversation = new ConversationTier(_model, ai);
         }
+
+        // Le lien de telemetrie existe toujours, meme eteint : c'est lui qui rend l'optionalite
+        // gratuite. Un lien eteint repond null a tout, et les croyances gardent la main sans que
+        // personne ait a le savoir.
+        Telemetry = new TelemetryLink();
 
         _engine = SimulationMode ? Simulation : new SendInputEngine();
         _executor = BuildExecutor();
@@ -212,6 +218,15 @@ public sealed class OptimusRuntime : IAsyncDisposable
     public static bool PiperAvailable => PiperInstallation.Locate() is not null;
 
     public StarCitizenDetector Detector { get; }
+
+    /// <summary>
+    /// Le lien avec la télémétrie officielle du jeu.
+    ///
+    /// Toujours présent, rarement vivant : éteint par défaut, et c'est exprès. Interroger
+    /// <see cref="TelemetryLink.IsLive"/> est le seul moyen honnête de savoir si ce qu'Optimus
+    /// affiche vient du jeu ou de sa propre mémoire.
+    /// </summary>
+    public TelemetryLink Telemetry { get; }
 
     public CopilotState State { get; }
 
@@ -1128,6 +1143,13 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
         // Le mode de vol suit : c'est le seul etat du vaisseau qu'Optimus croie connaitre, et
         // une macro qui branche dessus doit lire ce qu'il croit maintenant, pas au demarrage.
+        // Le mode principal mesure l'emporte sur le mode suppose, quand le jeu le rapporte. En
+        // simulation on garde le suppose : simuler consiste justement a jouer une situation que
+        // le vaisseau reel ne vit pas, et lire le vrai vaisseau contredirait l'exercice.
+        bool combat = !SimulationMode && Telemetry.Snapshot.CombatActive is bool measured
+            ? measured
+            : State.CombatActive;
+
         return SimulationMode
             ? ExecutionEnvironment.Sandbox with
             {
@@ -1140,7 +1162,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
                 GameForeground: game.IsForeground,
                 RequireGameForeground: true,
                 KillSwitchEngaged: KillSwitch,
-                CombatActive: State.CombatActive);
+                CombatActive: combat);
     }
 
     /// <summary>
@@ -1181,6 +1203,18 @@ public sealed class OptimusRuntime : IAsyncDisposable
         return ApiTokens;
     }
 
+    /// <summary>
+    /// Met le lien de télémétrie dans l'état voulu par le profil.
+    ///
+    /// Appelée au démarrage et après chaque enregistrement des réglages, comme son homologue de
+    /// l'API. Ne rend jamais d'erreur : une télémétrie qui refuse de se lever ne doit pas empêcher
+    /// Optimus de se lever, et le pilote verra la cause dans les réglages.
+    /// </summary>
+    public Task ApplyTelemetrySettingsAsync() =>
+        Telemetry.ApplyAsync(
+            User.Telemetry ?? TelemetrySettings.Disabled,
+            TelemetryVault.Load());
+
     public async Task ApplyApiSettingsAsync()
     {
         ApiSettings settings = User.Api ?? ApiSettings.Disabled;
@@ -1190,6 +1224,8 @@ public sealed class OptimusRuntime : IAsyncDisposable
             await Api.DisposeAsync().ConfigureAwait(false);
             Api = null;
         }
+
+        await Telemetry.DisposeAsync().ConfigureAwait(false);
 
         if (!settings.Enabled)
         {
@@ -1382,8 +1418,19 @@ public sealed class OptimusRuntime : IAsyncDisposable
     /// Reconstruit à chaque changement de moteur ou de profil : garder un exécuteur qui pointe
     /// vers l'ancien moteur d'entrée enverrait les touches là où plus personne ne regarde.
     /// </summary>
-    private CommandExecutor BuildExecutor() => new(
-        Catalog, Bindings, _engine, new FastIntentMatcher(Catalog), narrate: NarrateAsync);
+    private CommandExecutor BuildExecutor()
+    {
+        CommandExecutor executor = new(
+            Catalog, Bindings, _engine, new FastIntentMatcher(Catalog), narrate: NarrateAsync);
+
+        // Branche ici et nulle part ailleurs : l'executeur est reconstruit a chaque changement
+        // de catalogue, de touches ou de copilote, et chaque reconstruction repart d'une memoire
+        // neuve. Un branchement fait une seule fois au demarrage serait perdu au premier
+        // rechargement de macros, sans que rien ne le signale.
+        executor.Belief.Observer = Telemetry.Observe;
+
+        return executor;
+    }
 
     /// <summary>Prononce une étape de macro, sans jamais interrompre la séquence.</summary>
     private async Task NarrateAsync(string responseKey, CancellationToken cancellationToken)
