@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -56,6 +56,14 @@ public sealed class LocalApiServer : IAsyncDisposable
     private readonly ApiRateLimiter _limiter;
     private readonly List<WebSocket> _sockets = new();
     private readonly SemaphoreSlim _socketLock = new(1, 1);
+
+    /// <summary>
+    /// Le serveur a rendu ses ressources.
+    ///
+    /// <c>volatile</c> parce qu'il est posé par le fil qui ferme et lu par ceux qui finissent de
+    /// se dérouler : c'est exactement la course que ce drapeau sert à arbitrer.
+    /// </summary>
+    private volatile bool _closed;
 
     private HttpListener? _listener;
     private CancellationTokenSource? _stopping;
@@ -684,9 +692,39 @@ public sealed class LocalApiServer : IAsyncDisposable
         });
     }
 
+    /// <summary>
+    /// Retire un flux de la liste, et le libère.
+    ///
+    /// <b>Supporte un serveur déjà fermé</b>, et c'est tout l'objet du drapeau : le <c>finally</c>
+    /// d'<see cref="EventsAsync"/> s'exécute quand le client s'en va, ce qui arrive aussi — et
+    /// surtout — au moment où Optimus s'arrête. Le verrou a alors disparu, et l'attente levait une
+    /// <c>ObjectDisposedException</c> rapportée comme « API request failed » : une erreur dans le
+    /// journal du pilote pour un évènement parfaitement normal, observée le 2026-12-21 à 19:07:55
+    /// en quittant la 0.1.14.
+    ///
+    /// Il n'y a alors plus rien à retirer — <see cref="CloseSocketsAsync"/> a vidé la liste et
+    /// fermé chaque flux — mais le socket reste à libérer, faute de quoi la correction troquerait
+    /// une ligne de journal contre une fuite.
+    /// </summary>
     private async Task ForgetAsync(WebSocket socket)
     {
-        await _socketLock.WaitAsync().ConfigureAwait(false);
+        if (_closed)
+        {
+            socket.Dispose();
+            return;
+        }
+
+        try
+        {
+            await _socketLock.WaitAsync().ConfigureAwait(false);
+        }
+        catch (ObjectDisposedException)
+        {
+            // Ferme entre le test ci-dessus et cette attente. Le drapeau reduit la fenetre, il ne
+            // la supprime pas : seul ce rattrapage la ferme vraiment.
+            socket.Dispose();
+            return;
+        }
 
         try
         {
@@ -921,6 +959,9 @@ public sealed class LocalApiServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await StopAsync().ConfigureAwait(false);
+
+        // Avant de rendre le verrou : ce qui finit de se derouler doit pouvoir le constater.
+        _closed = true;
 
         _socketLock.Dispose();
     }

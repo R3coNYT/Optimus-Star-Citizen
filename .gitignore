@@ -117,3 +117,7 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
+
+# Journaux et rapports de plantage deposes pour analyse : ils portent le nom
+# d utilisateur Windows du pilote et l arborescence de ses disques.
+tests_feedbacks/

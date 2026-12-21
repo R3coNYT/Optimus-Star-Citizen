@@ -34,6 +34,21 @@ public partial class App : Application
             return;
         }
 
+        // Avant tout chargement : une instance deja en place doit etre reveillee, pas doublee.
+        // Signale le 2026-12-21 - fermer la fenetre replie Optimus dans le plateau, et rouvrir le
+        // raccourci donnait un second processus qui se disputait le micro et le port de l'API.
+        if (!SingleInstance.TryClaim())
+        {
+            DiagnosticLog.Info(
+                "another Optimus is already running",
+                "asked it to show itself, this one stops here");
+
+            Shutdown(0);
+            return;
+        }
+
+        Exit += (_, _) => SingleInstance.Release();
+
         try
         {
             DiagnosticLog.Info("looking for the data folder", AppContext.BaseDirectory);

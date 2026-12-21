@@ -1,4 +1,4 @@
-using System.Collections.Specialized;
+﻿using System.Collections.Specialized;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
@@ -39,6 +39,7 @@ public partial class MainWindow : Window
         {
             PaintTitleBarDark();
             InstallTray();
+            ListenForWakeUp();
         };
 
         Loaded += async (_, _) => await _model.WarmUpAsync();
@@ -50,6 +51,47 @@ public partial class MainWindow : Window
 
             await _model.DisposeAsync();
         };
+    }
+
+    /// <summary>
+    /// Écoute la demande de réveil d'un second lancement.
+    ///
+    /// Quand le pilote rouvre le raccourci alors qu'Optimus vit déjà dans le plateau, l'instance
+    /// neuve diffuse un message puis s'arrête ; c'est ici que la fenêtre en place l'entend et se
+    /// remontre. Sans cette écoute, le second lancement disparaîtrait en silence et le pilote
+    /// conclurait qu'Optimus est cassé — pire que deux instances, parce qu'invisible.
+    ///
+    /// Un échec ne coûte rien d'autre que ce confort : Optimus reste pilotable par l'icône.
+    /// </summary>
+    private void ListenForWakeUp()
+    {
+        try
+        {
+            if (SingleInstance.RestoreMessage == 0
+                || PresentationSource.FromVisual(this) is not HwndSource source)
+            {
+                return;
+            }
+
+            source.AddHook((nint _, int message, nint _, nint _, ref bool handled) =>
+            {
+                if ((uint)message != SingleInstance.RestoreMessage)
+                {
+                    return nint.Zero;
+                }
+
+                handled = true;
+                Dispatcher.BeginInvoke(Restore);
+
+                DiagnosticLog.Info("woken by a second launch", "showing the window again");
+
+                return nint.Zero;
+            });
+        }
+        catch (Exception exception)
+        {
+            DiagnosticLog.Warn("wake-up listener unavailable", exception.Message);
+        }
     }
 
     // ------------------------------------------------------------------ la zone de notification

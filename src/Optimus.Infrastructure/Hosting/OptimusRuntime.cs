@@ -1210,10 +1210,28 @@ public sealed class OptimusRuntime : IAsyncDisposable
     /// l'API. Ne rend jamais d'erreur : une télémétrie qui refuse de se lever ne doit pas empêcher
     /// Optimus de se lever, et le pilote verra la cause dans les réglages.
     /// </summary>
-    public Task ApplyTelemetrySettingsAsync() =>
-        Telemetry.ApplyAsync(
-            User.Telemetry ?? TelemetrySettings.Disabled,
-            TelemetryVault.Load());
+    public async Task ApplyTelemetrySettingsAsync()
+    {
+        try
+        {
+            await Telemetry
+                .ApplyAsync(User.Telemetry ?? TelemetrySettings.Disabled, TelemetryVault.Load())
+                .ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            // Cette enveloppe n'est pas de la prudence decorative : elle a ete ajoutee le
+            // 2026-12-21 parce qu'un lien detruit par erreur ailleurs dans cette classe
+            // accueillait le pilote avec une boite de plantage au lancement. Une telemetrie
+            // facultative qui empeche Optimus de demarrer est une contradiction dans les termes,
+            // et la promesse de cette methode doit valoir meme quand le code autour se trompe.
+            DiagnosticLog.Warn(
+                "telemetry could not be applied, Optimus carries on without it",
+                exception.Message);
+        }
+
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     public async Task ApplyApiSettingsAsync()
     {
@@ -1224,8 +1242,6 @@ public sealed class OptimusRuntime : IAsyncDisposable
             await Api.DisposeAsync().ConfigureAwait(false);
             Api = null;
         }
-
-        await Telemetry.DisposeAsync().ConfigureAwait(false);
 
         if (!settings.Enabled)
         {
@@ -1499,6 +1515,8 @@ public sealed class OptimusRuntime : IAsyncDisposable
             await Api.DisposeAsync().ConfigureAwait(false);
             Api = null;
         }
+
+        await Telemetry.DisposeAsync().ConfigureAwait(false);
 
         if (_model is not null)
         {
