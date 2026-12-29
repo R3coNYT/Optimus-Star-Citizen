@@ -41,7 +41,10 @@ public enum ShipMasterMode
 /// </summary>
 /// <param name="VehicleName">Nom affichable du vaisseau, pour que le pilote reconnaisse la source.</param>
 /// <param name="InGame">Le joueur est en jeu, et non au menu ni en chargement.</param>
-/// <param name="InVehicle">Le joueur pilote quelque chose. Faux à pied : tout le reste est alors nul.</param>
+/// <param name="InVehicle">Le joueur pilote quelque chose. Faux à pied : le vaisseau est alors inconnu.</param>
+/// <param name="Location">Où est le joueur, du système au lieu précis, tel que le jeu le nomme. Connu même à pied.</param>
+/// <param name="QuantumDestination">Où mène le saut en cours, ou <c>null</c>.</param>
+/// <param name="QuantumEta">Secondes avant l'arrivée du saut, ou <c>null</c>.</param>
 public sealed record ShipSnapshot(
     string VehicleName = "",
     bool InGame = false,
@@ -63,7 +66,10 @@ public sealed record ShipSnapshot(
     bool? Landed = null,
     float? Health = null,
     float? ShieldLevel = null,
-    bool QuantumActive = false)
+    bool QuantumActive = false,
+    string? Location = null,
+    string? QuantumDestination = null,
+    int? QuantumEta = null)
 {
     /// <summary>Rien d'observé. Ce que vaut la télémétrie éteinte, ou coupée.</summary>
     public static ShipSnapshot Nothing { get; } = new();

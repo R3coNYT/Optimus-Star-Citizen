@@ -379,4 +379,7 @@ public partial class MainWindow : Window
 
         e.Handled = true;
     }
+
+    /// <summary>Double-clic sur la carte : s'approcher d'un astre, ou reculer.</summary>
+    private void OnMapOpened(object? sender, Core.StarMap.MapSpot? spot) => _model.Map.OpenFromMap(spot);
 }

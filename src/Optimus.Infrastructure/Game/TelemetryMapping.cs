@@ -32,7 +32,7 @@ internal static class TelemetryMapping
         // honnete que de rendre un vaisseau dont tous les champs seraient faux.
         if (!inGame || frame.Vehicle?.State is not VehicleState vehicle)
         {
-            return ShipSnapshot.Nothing with { InGame = inGame };
+            return ShipSnapshot.Nothing with { InGame = inGame, Location = inGame ? Where(frame) : null };
         }
 
         VehiclePowerState? power = vehicle.Power;
@@ -60,8 +60,24 @@ internal static class TelemetryMapping
             Landed: flight?.IsLanded,
             Health: vehicle.HasHealth ? vehicle.Health : null,
             ShieldLevel: vehicle.Shields?.Level,
-            QuantumActive: Traveling(vehicle.QuantumTravel?.State));
+            QuantumActive: Traveling(vehicle.QuantumTravel?.State),
+            Location: Where(frame),
+            QuantumDestination: Named(vehicle.QuantumTravel?.Destination?.DisplayName),
+            QuantumEta: vehicle.QuantumTravel is { HasEtaSeconds: true } travel
+                ? (int)Math.Clamp(Math.Round(travel.EtaSeconds), 0, 86400)
+                : null);
     }
+
+    /// <summary>
+    /// Où est le joueur, en une seule ligne. Une ligne plutôt qu'une liste : deux instantanés se
+    /// comparent par valeur, et deux listes identiques seraient toujours « différentes ».
+    /// </summary>
+    private static string? Where(TelemetryStreamResponse frame) => Named(string.Join(
+        Core.StarMap.StarMapCatalog.PathSeparator,
+        frame.Actor?.State?.Location?.Hierarchy
+            .Select(l => l.DisplayName).Where(n => !string.IsNullOrWhiteSpace(n)) ?? []));
+
+    private static string? Named(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
 
     private static bool? Opened(VehicleDoorState? doors) => doors?.OpenState switch
     {

@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Optimus.Core.Shop;
 
 /// <summary>Ce qu'on cherche à la boutique.</summary>
@@ -84,7 +82,7 @@ public sealed class ShopCatalog
         FetchedAt = fetchedAt;
         _entries = articles
             .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(a => new Entry(a, Simplify(a.Name), Simplify(a.Category)))
+            .Select(a => new Entry(a, SearchText.Simplify(a.Name), SearchText.Simplify(a.Category)))
             .ToArray();
     }
 
@@ -115,7 +113,7 @@ public sealed class ShopCatalog
             return pool.Select(e => e.Article).ToArray();
         }
 
-        string query = Simplify(text);
+        string query = SearchText.Simplify(text);
         string[] words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         if (words.Length == 0)
@@ -131,6 +129,35 @@ public sealed class ShopCatalog
             .Select(x => x.Article)
             .ToArray();
     }
+
+    /// <summary>
+    /// Les boutiques connues à cet endroit précis, par ordre alphabétique.
+    ///
+    /// La carte et les prix viennent de deux sources qui n'écrivent pas pareil : « Area18 » et
+    /// « Area 18 », « Checkmate » et « Checkmate Station ».
+    /// </summary>
+    public IReadOnlyList<string> ShopsAt(string place, string system)
+    {
+        string wanted = Tight(place);
+
+        return Articles
+            .SelectMany(a => a.Offers)
+            .Where(o => o.System.Equals(system, StringComparison.OrdinalIgnoreCase))
+            .Select(o => (o.Shop, o.Place))
+            .Distinct()
+            .Where(o => Tight(o.Place.Split(',')[0]) is string at && (at == wanted || at == wanted + "station"))
+            .Select(o => WithoutPlace(o.Shop, o.Place.Split(',')[0]))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>UEX écrit « Pharmacy - Lorville » ; quand on regarde déjà Lorville, la fin n'apprend rien.</summary>
+    private static string WithoutPlace(string shop, string place) =>
+        shop.EndsWith($" - {place}", StringComparison.OrdinalIgnoreCase) ? shop[..^(place.Length + 3)] : shop;
+
+    private static string Tight(string name) =>
+        SearchText.Simplify(name).Replace(" ", string.Empty, StringComparison.Ordinal);
 
     private static int? Rank(Entry entry, string query, string[] words)
     {
@@ -153,26 +180,6 @@ public sealed class ShopCatalog
                               || entry.Category.Contains(w, StringComparison.Ordinal))
             ? 3
             : null;
-    }
-
-    /// <summary>Minuscules, sans accent ni signe ; les espaces restent, pour séparer les mots.</summary>
-    private static string Simplify(string text)
-    {
-        StringBuilder simple = new(text.Length);
-
-        foreach (char c in text.Normalize(NormalizationForm.FormD))
-        {
-            if (char.IsLetterOrDigit(c))
-            {
-                simple.Append(char.ToLowerInvariant(c));
-            }
-            else if (char.IsWhiteSpace(c) && simple.Length > 0 && simple[^1] != ' ')
-            {
-                simple.Append(' ');
-            }
-        }
-
-        return simple.ToString().TrimEnd();
     }
 
     private sealed record Entry(ShopArticle Article, string Name, string Category);

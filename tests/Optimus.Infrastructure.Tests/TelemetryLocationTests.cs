@@ -1,0 +1,69 @@
+using Optimus.Core.Game;
+using Optimus.Infrastructure.Game;
+using Sc.Game.Telemetry.V1;
+
+namespace Optimus.Infrastructure.Tests;
+
+/// <summary>Où est le joueur et où mène son saut, lus dans la trame du jeu.</summary>
+public sealed class TelemetryLocationTests
+{
+    private static TelemetryStreamResponse Frame(GameState state, params string[] places)
+    {
+        ActorLocation location = new();
+        location.Hierarchy.AddRange(places.Select(p => new LocationName { DisplayName = p }));
+
+        return new TelemetryStreamResponse
+        {
+            Game = new() { State = state },
+            Actor = new() { State = new() { Location = location } },
+        };
+    }
+
+    [Fact]
+    public void A_pied_on_sait_ou_l_on_est()
+    {
+        ShipSnapshot read = TelemetryMapping.Read(Frame(GameState.InGame, "Stanton", "Hurston", "", "Lorville"));
+
+        Assert.False(read.InVehicle);
+        Assert.Equal("Stanton › Hurston › Lorville", read.Location);
+    }
+
+    [Fact]
+    public void Au_menu_on_n_est_nulle_part() =>
+        Assert.Equal(ShipSnapshot.Nothing, TelemetryMapping.Read(Frame(GameState.FrontEnd, "Stanton")));
+
+    [Fact]
+    public void Un_lieu_inconnu_n_est_pas_un_texte_vide() =>
+        Assert.Null(TelemetryMapping.Read(Frame(GameState.InGame)).Location);
+
+    [Fact]
+    public void Le_saut_dit_ou_il_mene_et_quand_il_arrive()
+    {
+        TelemetryStreamResponse frame = Frame(GameState.InGame, "Stanton");
+        frame.Vehicle = new()
+        {
+            State = new()
+            {
+                Name = "Titan",
+                QuantumTravel = new()
+                {
+                    State = QuantumTravelState.Traveling,
+                    Destination = new() { DisplayName = "microTech" },
+                    EtaSeconds = 41.6f,
+                },
+            },
+        };
+
+        ShipSnapshot read = TelemetryMapping.Read(frame);
+
+        Assert.Equal(("Stanton", "microTech", 42), (read.Location, read.QuantumDestination, read.QuantumEta));
+
+        // Deux trames identiques doivent rester égales, sans quoi l'écran se redessinerait sans fin.
+        Assert.Equal(read, TelemetryMapping.Read(frame.Clone()));
+
+        frame.Vehicle.State.QuantumTravel = new() { State = QuantumTravelState.Idle };
+        read = TelemetryMapping.Read(frame);
+
+        Assert.Equal((null, null), (read.QuantumDestination, read.QuantumEta));
+    }
+}

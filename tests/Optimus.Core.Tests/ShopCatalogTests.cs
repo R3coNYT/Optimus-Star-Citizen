@@ -113,4 +113,26 @@ public sealed class ShopCatalogTests
     {
         Assert.Equal(stale, new ShopCatalog([], Now.AddHours(-hoursAgo)).IsStale(Now));
     }
+
+    /// <summary>La carte et UEX n'écrivent pas les lieux pareil ; un voisin, lui, n'est pas confondu.</summary>
+    [Theory]
+    [InlineData("Area18", "Alpha", "Beta")]
+    [InlineData("Checkmate", "Gamma")]
+    [InlineData("ArcCorp")]
+    [InlineData("Area1")]
+    public void On_sait_quelles_boutiques_tiennent_a_un_endroit(string place, params string[] shops)
+    {
+        ShopOffer At(string shop, string where, string system = "Stanton") =>
+            new(1, null, shop, where, system, DateTimeOffset.UnixEpoch);
+
+        ShopCatalog catalog = new(
+            [
+                new ShopArticle(ShopKind.Item, "A", "", [At("Beta - Area 18", "Area 18, ArcCorp"), At("Alpha", "Area 18, ArcCorp")]),
+                new ShopArticle(ShopKind.Item, "B", "",
+                    [At("Alpha", "Area 18, ArcCorp"), At("Gamma", "Checkmate Station, Monox"), At("Loin", "Area 18", "Pyro")]),
+            ],
+            DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(shops, catalog.ShopsAt(place, "Stanton"));
+    }
 }

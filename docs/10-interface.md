@@ -194,6 +194,29 @@ with the age of each report (highlighted past 30 days).
 Source: the public lists of [UEX](https://uexcorp.space/api/documentation/), reported by players, no
 key required.
 
+### 14. MAP — *where is it, is it daylight there, and where am I?*
+
+A system in 3D, or one planet or moon up close with its places. Drag to turn, wheel to zoom,
+double-click to get closer or step back; the search on the right goes to any place.
+
+- **Consulting only.** Choosing a place sets no marker in the game and presses no key.
+- **Directions are true, sizes are not.** At real scale a planet would be thinner than a pixel, so
+  bodies are enlarged and moons brought closer. The distances written in figures are the real ones.
+- **Day and night come from the clock, not from the game**: planets have turned at a constant speed
+  since a fixed date, the same on every server.
+- **Works with telemetry off.** With it on, the player's place and the current quantum jump appear.
+  The game gives names, never coordinates; a name the map does not know falls back to the planet
+  around it, never to a guessed neighbour. This position is displayed and goes nowhere else.
+- **Nothing moves on its own**: the view redraws on a gesture, and the sun every 15 seconds while the
+  tab is open. Closed, it costs nothing next to a running game.
+- The surfaces are painted by Optimus from one tint. No artwork from the game.
+- Shops known at the chosen place are listed when the Shop tab's prices have been loaded.
+
+Source: [VerseTime](https://github.com/dydrmr/VerseTime) (GPL-3.0) for Stanton, Pyro and the day/night
+method; a few names and positions, Nyx above all, read in the game data published by the
+[Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data). `tools/build-starmap.py`
+rebuilds `data/starmap/starmap.json`. Nobody has recorded how Nyx I turns: no day or night there.
+
 ---
 
 ## 10.4 First run (a wizard, ≤ 5 steps)

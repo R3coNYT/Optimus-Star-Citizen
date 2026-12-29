@@ -156,6 +156,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         TestCommandCommand = new AsyncRelayCommand(TestCommandAsync, () => SelectedCommand is not null);
         Ship = new ShipViewModel(_runtime.Telemetry);
         Shop = new ShopViewModel(_runtime);
+        Map = new MapViewModel(_runtime);
         Settings = new SettingsViewModel(_runtime, Add);
         MacroEditor = new MacroEditorViewModel(_runtime, Add, ReloadMacrosAsync);
         Understanding = new UnderstandingViewModel(_runtime, Add, ReloadMacrosAsync);
@@ -191,6 +192,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     /// <summary>Les prix, et où acheter.</summary>
     public ShopViewModel Shop { get; }
+
+    /// <summary>La carte des systèmes.</summary>
+    public MapViewModel Map { get; }
 
     public ObservableCollection<ActivityEntry> Journal { get; } = new();
 
@@ -920,12 +924,14 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         Understanding.Refresh();
         Ship.Refresh();
         Shop.Refresh();
+        Map.Refresh();
     });
 
     private void OnShipChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(() =>
     {
         Ship.Refresh();
         Settings.RefreshTelemetry();
+        Map.RefreshLocation();
         Raise(nameof(CombatActive));
     });
 

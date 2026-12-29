@@ -31,8 +31,8 @@ bindings are imported, and the `utterance → intent → guard → binding → i
 to end.
 
 The desktop application covers listening, the catalogue, key bindings, macros, settings, what
-Optimus failed to understand, and a Shop tab: prices and where to buy, from the players' site
-[UEX](https://uexcorp.space). A command-line test bench doubles all of it, with no microphone, no
+Optimus failed to understand, a Shop tab (prices and where to buy, from the players' site
+[UEX](https://uexcorp.space)), and a 3D map of the star systems with local day and night. A command-line test bench doubles all of it, with no microphone, no
 keyboard and no game.
 
 ```bash
