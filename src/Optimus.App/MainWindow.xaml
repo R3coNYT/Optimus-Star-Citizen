@@ -147,7 +147,69 @@
                        Text="{DynamicResource Cockpit.PasseMemeChaineVoix}" />
           </StackPanel>
 
-          <ContentControl Grid.Column="1" Style="{StaticResource Card}"
+          <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+          <!-- Le vaisseau, mesure par le jeu. Absent si la telemetrie est eteinte. -->
+          <ContentControl Grid.Row="0" Style="{StaticResource Card}" Padding="14,10"
+                          DataContext="{Binding Ship}"
+                          Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisible}}">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock Text="{DynamicResource Ship.VAISSEAU}" Style="{StaticResource Label}"
+                           VerticalAlignment="Center" Margin="0,0,14,0" />
+                <TextBlock FontSize="11" TextWrapping="Wrap" TextAlignment="Right"
+                           Foreground="{StaticResource TextMuted}"
+                           Text="{Binding DataContext.Settings.TelemetryState,
+                                  RelativeSource={RelativeSource AncestorType=TabItem}}" />
+              </DockPanel>
+
+              <ItemsControl ItemsSource="{Binding Indicators}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Width="102" Margin="0,6,6,0" Padding="7,3"
+                            BorderThickness="1" BorderBrush="{StaticResource LineFaint}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" FontSize="10"
+                                   Foreground="{StaticResource TextMuted}" />
+                        <TextBlock Text="{Binding Value}" FontSize="12" TextTrimming="CharacterEllipsis">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                              <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Tone}" Value="Active">
+                                  <Setter Property="Foreground" Value="{StaticResource Accent}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Tone}" Value="Nominal">
+                                  <Setter Property="Foreground" Value="{StaticResource Ok}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Tone}" Value="Attention">
+                                  <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Tone}" Value="Critical">
+                                  <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ContentControl>
+
+          <ContentControl Grid.Row="1" Style="{StaticResource Card}"
                           Padding="0" Margin="0">
             <Grid>
               <Grid.RowDefinitions>
@@ -208,6 +270,7 @@
               </ListView>
             </Grid>
           </ContentControl>
+          </Grid>
         </Grid>
       </TabItem>
 

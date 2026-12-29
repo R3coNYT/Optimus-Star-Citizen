@@ -118,6 +118,33 @@ public sealed record ShipSnapshot(
         };
     }
 
+    /// <summary>
+    /// Les commandes que <see cref="Observed"/> sait renseigner. Une ligne ajoutée là-bas doit
+    /// l'être ici, sans quoi l'écran et le Stream Deck l'ignoreraient.
+    /// </summary>
+    private static readonly string[] Observable =
+    [
+        "ship.lights.toggle", "ship.doors.toggle", "ship.doorlocks.toggle", "ship.power.toggle",
+        "ship.engines.toggle", "ship.weapons.toggle", "ship.shields.toggle",
+        "flight.landing_gear.toggle", "flight.vtol.toggle",
+    ];
+
+    /// <summary>Tout ce que le jeu dit en ce moment, commande par commande. Les muettes sont absentes.</summary>
+    public IReadOnlyDictionary<string, bool> Observations()
+    {
+        Dictionary<string, bool> states = new(StringComparer.Ordinal);
+
+        foreach (string command in Observable)
+        {
+            if (Observed(command) is bool state)
+            {
+                states[command] = state;
+            }
+        }
+
+        return states;
+    }
+
     private static bool? Settled(Deployment state) => state switch
     {
         Deployment.Deployed => true,

@@ -1,0 +1,113 @@
+namespace Optimus.Core.Game;
+
+/// <summary>Ce que la couleur d'un indicateur veut dire. Une couleur, un sens.</summary>
+public enum ReadoutTone
+{
+    Idle,
+    Active,
+    Nominal,
+    Attention,
+    Critical,
+}
+
+/// <summary>
+/// Un indicateur du Cockpit.
+///
+/// Porte des clés de traduction et non des textes : l'écran change de langue sans que le vaisseau
+/// ait bougé.
+/// </summary>
+/// <param name="LabelKey">Ce qui est mesuré.</param>
+/// <param name="ValueKey">L'état, en clé de traduction. Nul pour un pourcentage.</param>
+/// <param name="Percent">La valeur, de 0 à 100. Nulle pour un état.</param>
+public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent, ReadoutTone Tone)
+{
+    /// <summary>
+    /// Les indicateurs à montrer, dans l'ordre de lecture.
+    ///
+    /// <b>Ce que le jeu n'a pas dit n'y figure pas</b> : un vaisseau sans VTOL n'a pas de case
+    /// « VTOL : rentré ».
+    /// </summary>
+    public static IReadOnlyList<ShipReadout> From(ShipSnapshot ship)
+    {
+        ArgumentNullException.ThrowIfNull(ship);
+
+        List<ShipReadout> readouts = [];
+
+        if (!ship.InVehicle)
+        {
+            return readouts;
+        }
+
+        Level("Ship.Health", ship.Health);
+        Level("Ship.ShieldLevel", ship.ShieldLevel);
+
+        switch (ship.MasterMode)
+        {
+            case ShipMasterMode.Navigation: Show("Ship.Mode", "Ship.Navigation", ReadoutTone.Idle); break;
+            case ShipMasterMode.Scm: Show("Ship.Mode", "Ship.Scm", ReadoutTone.Attention); break;
+            case ShipMasterMode.Stealth: Show("Ship.Mode", "Ship.Stealth", ReadoutTone.Active); break;
+        }
+
+        if (ship.QuantumActive)
+        {
+            Show("Ship.Quantum", "Ship.Engaged", ReadoutTone.Active);
+        }
+
+        Switch("Ship.Power", ship.Powerplants);
+        Switch("Ship.Engines", ship.Engines);
+        Switch("Ship.Shields", ship.ShieldGenerators);
+        Switch("Ship.Weapons", ship.Weapons);
+        Switch("Ship.Lights", ship.LightsOn);
+        Switch("Ship.Doors", ship.DoorsOpen, "Ship.Open", "Ship.Closed");
+        Switch("Ship.Locks", ship.DoorsLocked, "Ship.Locked", "Ship.Unlocked");
+        Moving("Ship.Gear", ship.Gear);
+        Moving("Ship.Vtol", ship.Vtol);
+
+        return readouts;
+
+        void Show(string label, string value, ReadoutTone tone) =>
+            readouts.Add(new ShipReadout(label, value, null, tone));
+
+        void Switch(string label, bool? state, string on = "Ship.On", string off = "Ship.Off")
+        {
+            if (state is bool known)
+            {
+                Show(label, known ? on : off, known ? ReadoutTone.Active : ReadoutTone.Idle);
+            }
+        }
+
+        void Moving(string label, Deployment state)
+        {
+            switch (state)
+            {
+                case Deployment.Deployed: Show(label, "Ship.Deployed", ReadoutTone.Active); break;
+                case Deployment.Retracted: Show(label, "Ship.Retracted", ReadoutTone.Idle); break;
+                case Deployment.Deploying or Deployment.Retracting:
+                    Show(label, "Ship.Moving", ReadoutTone.Attention);
+                    break;
+            }
+        }
+
+        void Level(string label, float? ratio)
+        {
+            if (ToPercent(ratio) is int percent)
+            {
+                readouts.Add(new ShipReadout(label, null, percent, percent switch
+                {
+                    >= 60 => ReadoutTone.Nominal,
+                    >= 30 => ReadoutTone.Attention,
+                    _ => ReadoutTone.Critical,
+                }));
+            }
+        }
+    }
+
+    /// <summary>Un taux en pourcentage entier. Zéro veut dire zéro : un reste s'affiche « 1 ».</summary>
+    public static int? ToPercent(float? ratio) => ratio switch
+    {
+        null => null,
+        float value when float.IsNaN(value) => null,
+        <= 0 => 0,
+        float value => Math.Clamp((int)MathF.Round(value * 100), 1, 100),
+    };
+}

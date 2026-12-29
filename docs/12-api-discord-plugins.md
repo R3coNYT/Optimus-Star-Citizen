@@ -20,7 +20,7 @@ The table below describes the target. What exists today is its executable founda
 | `POST` | `/api/say` | `write` |
 | `POST` | `/api/system/killswitch` · `/api/system/simulation` | `write` |
 | `POST` | `/api/system/listening` | `write` — opens or closes the microphone |
-| `WS` | `/ws/events` | `read` — `activity` and `state` frames |
+| `WS` | `/ws/events` | `read` — `activity`, `state` and `ship` frames |
 
 The rest of the target table — CRUD for copilots, commands and bindings, history, statistics —
 remains to be done: the screen already covers those gestures, and opening them to the API with no
@@ -48,6 +48,20 @@ and the message names the language and what to install.
 the copilot's reply has been spoken — measured at around 4 s for a talkative refusal. This is
 deliberate: the API follows exactly the voice's path, reply included. A client that does not want
 to wait listens to `/ws/events` rather than to the HTTP response.
+
+**The ship, as the game reports it.** With game telemetry on, `/api/status` carries a `ship` object
+and `/ws/events` pushes the same thing as a `ship` frame: once on connection, then on every visible
+change, four times a second at most.
+
+```json
+{ "type": "ship", "phase": "live", "in_vehicle": true, "name": "Aegis Avenger Titan",
+  "states": { "ship.lights.toggle": true, "ship.doors.toggle": false },
+  "gear": "deployed", "master_mode": "scm", "health": 98, "shield_level": 100, "quantum": false }
+```
+
+`states` is keyed by **command**, so a client lights a button without knowing which organ of the ship
+a command drives. A field the game did not fill is **absent**, never false. Only `phase: "live"`
+means anything is measured; `off`, `unconfigured`, `waiting` and `refused` come with an empty ship.
 
 ### Routes
 

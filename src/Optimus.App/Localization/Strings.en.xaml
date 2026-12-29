@@ -404,4 +404,33 @@
   <sys:String x:Key="Tray.Idle">Optimus — idle</sys:String>
   <sys:String x:Key="Tray.Listening">Optimus — listening</sys:String>
   <sys:String x:Key="Tray.Stopped">Optimus — emergency stop engaged</sys:String>
+
+  <!-- Le panneau « Vaisseau ». Les cles viennent de ShipReadout. -->
+  <sys:String x:Key="Ship.VAISSEAU">SHIP</sys:String>
+  <sys:String x:Key="Ship.Health">Condition</sys:String>
+  <sys:String x:Key="Ship.ShieldLevel">Shield charge</sys:String>
+  <sys:String x:Key="Ship.Mode">Mode</sys:String>
+  <sys:String x:Key="Ship.Navigation">Navigation</sys:String>
+  <sys:String x:Key="Ship.Scm">Combat (SCM)</sys:String>
+  <sys:String x:Key="Ship.Stealth">Stealth</sys:String>
+  <sys:String x:Key="Ship.Quantum">Quantum</sys:String>
+  <sys:String x:Key="Ship.Engaged">Engaged</sys:String>
+  <sys:String x:Key="Ship.Power">Power</sys:String>
+  <sys:String x:Key="Ship.Engines">Engines</sys:String>
+  <sys:String x:Key="Ship.Shields">Shields</sys:String>
+  <sys:String x:Key="Ship.Weapons">Weapons</sys:String>
+  <sys:String x:Key="Ship.Lights">Lights</sys:String>
+  <sys:String x:Key="Ship.Doors">Doors</sys:String>
+  <sys:String x:Key="Ship.Locks">Locks</sys:String>
+  <sys:String x:Key="Ship.Gear">Landing gear</sys:String>
+  <sys:String x:Key="Ship.Vtol">VTOL</sys:String>
+  <sys:String x:Key="Ship.On">On</sys:String>
+  <sys:String x:Key="Ship.Off">Off</sys:String>
+  <sys:String x:Key="Ship.Open">Open</sys:String>
+  <sys:String x:Key="Ship.Closed">Closed</sys:String>
+  <sys:String x:Key="Ship.Locked">Locked</sys:String>
+  <sys:String x:Key="Ship.Unlocked">Unlocked</sys:String>
+  <sys:String x:Key="Ship.Deployed">Deployed</sys:String>
+  <sys:String x:Key="Ship.Retracted">Retracted</sys:String>
+  <sys:String x:Key="Ship.Moving">Moving</sys:String>
 </ResourceDictionary>

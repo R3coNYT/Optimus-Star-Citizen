@@ -205,6 +205,44 @@ public sealed class TelemetryLinkTests : IDisposable
         Assert.True(link.Publish(ship with { LightsOn = false }));
     }
 
+    /// <summary>
+    /// Deux changements coup sur coup : le second tombe sous la cadence, et était perdu. L'écran
+    /// gardait alors un feu allumé jusqu'au changement suivant, qui pouvait ne jamais venir.
+    /// </summary>
+    [Fact]
+    public async Task Un_changement_trop_rapproche_est_signale_en_retard_mais_signale()
+    {
+        await using TelemetryLink link = new();
+
+        int notified = 0;
+        link.Changed += (_, _) => notified++;
+
+        ShipSnapshot ship = new(InGame: true, InVehicle: true, LightsOn: true);
+
+        link.Receive(ship);
+        link.Receive(ship with { LightsOn = false });
+        Assert.Equal(1, notified);
+
+        // Le jeu continue d'envoyer la meme trame, vingt fois par seconde.
+        await Task.Delay(300);
+        link.Receive(ship with { LightsOn = false });
+        Assert.Equal(2, notified);
+
+        await Task.Delay(300);
+        link.Receive(ship with { LightsOn = false });
+        Assert.Equal(2, notified);
+    }
+
+    /// <summary>Au menu, l'instantané est vide : le lien vient pourtant de s'établir.</summary>
+    [Fact]
+    public async Task Devenir_vivant_se_signale_meme_sans_vaisseau()
+    {
+        await using TelemetryLink link = new();
+
+        Assert.True(link.Publish(ShipSnapshot.Nothing));
+        Assert.False(link.Publish(ShipSnapshot.Nothing));
+    }
+
     // --------------------------------------------------------------- le coffre
 
     [Fact]

@@ -1,10 +1,10 @@
 {
   "SDKVersion": 2,
   "Name": "Optimus",
-  "Version": "1.1.0",
+  "Version": "1.2.0",
   "Author": "R3coN",
   "URL": "https://github.com/R3coNYT/Optimus-Star-Citizen",
-  "Description": "Drive the Optimus voice copilot for Star Citizen from your Stream Deck. Keys carry the live state: microphone, emergency stop, simulation.",
+  "Description": "Drive the Optimus voice copilot for Star Citizen from your Stream Deck. Keys carry the live state: microphone, emergency stop, simulation, and your ship.",
   "Category": "Optimus",
   "CategoryIcon": "icons/category",
   "Icon": "icons/category",
@@ -53,13 +53,22 @@
       "UUID": "com.optimus.copilot.command",
       "DisableAutomaticStates": true,
       "Name": "Run a command",
-      "Tooltip": "Run one command from the Optimus catalogue, with its guard and its reply. Two states, so the key can show what it last did.",
+      "Tooltip": "Run one command from the Optimus catalogue, with its guard and its reply. With game telemetry on, the key shows the real state of the ship.",
       "Icon": "icons/action-command",
       "Controllers": ["Keypad"],
       "States": [
         { "Image": "icons/command-off", "Name": "Off" },
         { "Image": "icons/command-on", "Name": "On" }
       ]
+    },
+    {
+      "UUID": "com.optimus.copilot.ship",
+      "DisableAutomaticStates": true,
+      "Name": "Ship status",
+      "Tooltip": "Show one live reading from the game: ship, condition, shields, mode or landing gear.",
+      "Icon": "icons/action-command",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "icons/command-off", "ShowTitle": false }]
     },
     {
       "UUID": "com.optimus.copilot.say",

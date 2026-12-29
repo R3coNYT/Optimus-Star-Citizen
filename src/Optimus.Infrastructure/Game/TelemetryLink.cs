@@ -74,6 +74,7 @@ public sealed class TelemetryLink : IAsyncDisposable
     private int _phase = (int)TelemetryPhase.Off;
     private string? _detail;
     private DateTimeOffset _notifiedAt = DateTimeOffset.MinValue;
+    private bool _owed;
     private bool _disposed;
 
     /// <summary>Le lien a changé d'état, ou le vaisseau a changé d'état.</summary>
@@ -264,10 +265,7 @@ public sealed class TelemetryLink : IAsyncDisposable
                     $"127.0.0.1:{telemetry.Port} · the ship now reports its own state");
             }
 
-            if (Publish(TelemetryMapping.Read(frame)))
-            {
-                Notify();
-            }
+            Receive(TelemetryMapping.Read(frame));
         }
 
         // Le flux s'est tari : jeu ferme, telemetrie decochee, ou phrase de passe regeneree. On
@@ -278,9 +276,25 @@ public sealed class TelemetryLink : IAsyncDisposable
     }
 
     /// <summary>
+    /// Reçoit une trame, et prévient si quelque chose a changé depuis le dernier avis.
+    ///
+    /// Un changement tombé trop tôt après le précédent n'est pas perdu : il reste dû, et la trame
+    /// suivante — il en vient vingt par seconde — le signale dès que la cadence le permet.
+    /// </summary>
+    internal void Receive(ShipSnapshot fresh)
+    {
+        _owed |= Publish(fresh);
+
+        if (_owed && Notify())
+        {
+            _owed = false;
+        }
+    }
+
+    /// <summary>
     /// Publie une trame : le lien devient vivant, et le vaisseau prend l'état rapporté.
     ///
-    /// Rend vrai lorsque quelque chose a changé, et c'est <see cref="FollowAsync"/> qui décide
+    /// Rend vrai lorsque quelque chose a changé, et c'est <see cref="Receive"/> qui décide
     /// d'en avertir. L'égalité structurelle des records fait ici tout le travail : vingt trames
     /// identiques par seconde ne produisent aucune notification.
     ///
@@ -294,12 +308,13 @@ public sealed class TelemetryLink : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(fresh);
 
         ShipSnapshot previous = Volatile.Read(ref _snapshot);
+        bool wasLive = IsLive;
 
         Volatile.Write(ref _snapshot, fresh);
         Volatile.Write(ref _phase, (int)TelemetryPhase.Live);
         Volatile.Write(ref _detail, null);
 
-        return !fresh.Equals(previous);
+        return !wasLive || !fresh.Equals(previous);
     }
 
     /// <summary>Fixe l'état du lien, oublie le vaisseau s'il n'est plus vivant, et prévient.</summary>
@@ -318,18 +333,19 @@ public sealed class TelemetryLink : IAsyncDisposable
         if (before != phase)
         {
             _notifiedAt = DateTimeOffset.MinValue;
+            _owed = false;
             Notify();
         }
     }
 
-    /// <summary>Prévient l'interface, sans jamais dépasser la cadence retenue.</summary>
-    private void Notify()
+    /// <summary>Prévient l'interface, sauf si c'est trop tôt : rend faux, et l'avis reste dû.</summary>
+    private bool Notify()
     {
         DateTimeOffset now = DateTimeOffset.UtcNow;
 
         if (now - _notifiedAt < NotifyInterval)
         {
-            return;
+            return false;
         }
 
         _notifiedAt = now;
@@ -343,6 +359,8 @@ public sealed class TelemetryLink : IAsyncDisposable
             // Un abonne qui jette ne doit pas emporter la boucle avec lui.
             DiagnosticLog.Warn("telemetry listener threw", exception.Message);
         }
+
+        return true;
     }
 
     /// <summary>Arrête la boucle et attend qu'elle ait rendu la main. Doit être appelé sous verrou.</summary>

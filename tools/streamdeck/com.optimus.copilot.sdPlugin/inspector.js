@@ -24,6 +24,7 @@ let context = null;
 
 let global = { port: 8731, token: '' };
 let own = {};
+let ship = null;
 
 const el = (id) => document.getElementById(id);
 
@@ -37,10 +38,12 @@ function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, action
   own = parsed.payload.settings || {};
 
   el('command-block').classList.toggle('hidden', action !== 'com.optimus.copilot.command');
+  el('ship-block').classList.toggle('hidden', action !== 'com.optimus.copilot.ship');
   el('say-block').classList.toggle('hidden', action !== 'com.optimus.copilot.say');
 
   el('polarity').value = own.polarity || '';
   el('text').value = own.text || '';
+  el('reading').value = own.reading || 'name';
 
   deck = new WebSocket('ws://127.0.0.1:' + port);
 
@@ -97,6 +100,12 @@ function wire() {
   el('command').addEventListener('change', () => {
     own.command = el('command').value;
     saveOwn();
+    explainState();
+  });
+
+  el('reading').addEventListener('change', () => {
+    own.reading = el('reading').value;
+    saveOwn();
   });
 
   el('polarity').addEventListener('change', () => {
@@ -133,8 +142,15 @@ async function probe() {
       ' · microphone ' + (status.listening ? 'open' : 'closed'),
       'ok');
 
+    ship = status.ship || null;
+
     if (action === 'com.optimus.copilot.command') {
       await fillCommands();
+      explainState();
+    }
+
+    if (action === 'com.optimus.copilot.ship' && (!ship || ship.phase !== 'live')) {
+      say('Connected, but the game reports nothing. Check game telemetry in Optimus.', 'bad');
     }
   } catch (error) {
     // Le message porte la cause : « 401 » veut dire jeton, l'echec reseau veut
@@ -146,6 +162,16 @@ async function probe() {
           '. Is Optimus running, with the local API switched on?', 'bad');
     }
   }
+}
+
+/** Dit d'ou vient l'image de la touche : du jeu, ou du dernier appui. */
+function explainState() {
+  const live = ship && ship.phase === 'live' && ship.states
+    && typeof ship.states[own.command] === 'boolean';
+
+  el('live').textContent = live
+    ? 'The game reports this one: the key shows the real state of your ship.'
+    : 'The game reports nothing about this one right now: the key shows its last press.';
 }
 
 async function fillCommands() {

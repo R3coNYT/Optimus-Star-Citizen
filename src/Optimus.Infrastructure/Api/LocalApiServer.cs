@@ -1,14 +1,16 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Channels;
 using Optimus.Core.Api;
 using Optimus.Core.Diagnostics;
 using Optimus.Core.Domain.Commands;
 using Optimus.Core.Abstractions;
 using Optimus.Core.Execution;
 using Optimus.Core.Intent;
+using Optimus.Infrastructure.Game;
 using Optimus.Infrastructure.Hosting;
 
 namespace Optimus.Infrastructure.Api;
@@ -51,6 +53,7 @@ public sealed class LocalApiServer : IAsyncDisposable
     };
 
     private readonly OptimusRuntime _runtime;
+    private readonly TelemetryLink _telemetry;
     private readonly ApiSettings _settings;
     private readonly IReadOnlyList<ApiToken> _tokens;
     private readonly ApiRateLimiter _limiter;
@@ -68,18 +71,38 @@ public sealed class LocalApiServer : IAsyncDisposable
     /// <summary>Temps laissé aux clients pour répondre à l'adieu, avant de s'en passer.</summary>
     private static readonly TimeSpan FarewellDelay = TimeSpan.FromSeconds(1);
 
+    /// <summary>Au-delà, un client ne lit plus : on cesse de l'attendre.</summary>
+    private static readonly TimeSpan SendPatience = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Les trames à pousser, dans l'ordre, une à la fois.
+    ///
+    /// Une WebSocket n'accepte qu'un envoi en cours : un second jette, et le client était alors
+    /// débranché. C'était rare avec deux évènements par minute, ce ne le serait plus avec un
+    /// vaisseau qui change d'état.
+    /// </summary>
+    private Channel<(byte[] Frame, bool Logged)>? _outbox;
+
+    private readonly object _shipLock = new();
+    private byte[]? _lastShip;
+
     private HttpListener? _listener;
     private CancellationTokenSource? _stopping;
     private Task? _loop;
 
     public LocalApiServer(
-        OptimusRuntime runtime, ApiSettings settings, IReadOnlyList<ApiToken> tokens)
+        OptimusRuntime runtime,
+        TelemetryLink telemetry,
+        ApiSettings settings,
+        IReadOnlyList<ApiToken> tokens)
     {
         ArgumentNullException.ThrowIfNull(runtime);
+        ArgumentNullException.ThrowIfNull(telemetry);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(tokens);
 
         _runtime = runtime;
+        _telemetry = telemetry;
         _settings = settings;
         _tokens = tokens;
         _limiter = new ApiRateLimiter(settings.ExecutionsPerMinute);
@@ -109,8 +132,14 @@ public sealed class LocalApiServer : IAsyncDisposable
             _stopping = new CancellationTokenSource();
             _loop = Task.Run(() => AcceptAsync(_stopping.Token));
 
+            Channel<(byte[], bool)> outbox = Channel.CreateUnbounded<(byte[], bool)>(
+                new UnboundedChannelOptions { SingleReader = true });
+            _outbox = outbox;
+            _ = Task.Run(() => PushAsync(outbox.Reader));
+
             _runtime.Activity += OnActivity;
             _runtime.StateChanged += OnStateChanged;
+            _telemetry.Changed += OnShipChanged;
 
             DiagnosticLog.Info(
                 "local API started",
@@ -138,6 +167,8 @@ public sealed class LocalApiServer : IAsyncDisposable
 
         _runtime.Activity -= OnActivity;
         _runtime.StateChanged -= OnStateChanged;
+        _telemetry.Changed -= OnShipChanged;
+        _outbox?.Writer.TryComplete();
 
         try
         {
@@ -381,7 +412,7 @@ public sealed class LocalApiServer : IAsyncDisposable
             listening = _runtime.IsListening,
             simulation = _runtime.SimulationMode,
             kill_switch = _runtime.KillSwitch,
-            combat = _runtime.State.CombatActive,
+            combat = _runtime.CombatActive,
             binding_profile = _runtime.BindingProfileName,
             commands = _runtime.Catalog.Count,
             bound_actions = _runtime.Bindings.BoundCount,
@@ -391,6 +422,7 @@ public sealed class LocalApiServer : IAsyncDisposable
                 running = game.IsRunning,
                 foreground = game.IsForeground,
             },
+            ship = ShipFrame.From(_telemetry),
         });
     }
 
@@ -585,6 +617,10 @@ public sealed class LocalApiServer : IAsyncDisposable
 
         DiagnosticLog.Debug($"event stream opened · {token.Name}", null);
 
+        // Le flux ne pousse que des CHANGEMENTS : sans cet envoi, un client branche en plein vol
+        // ignorerait le vaisseau jusqu'au prochain. Par la meme file, donc dans l'ordre.
+        SendShip(evenIfSame: true);
+
         // On ne lit rien du client : ce flux ne sert qu'a pousser. Lire quand meme est ce qui
         // permet de detecter sa fermeture, sans quoi la liste enflerait de sockets mortes.
         byte[] scratch = new byte[256];
@@ -634,26 +670,50 @@ public sealed class LocalApiServer : IAsyncDisposable
             binding_profile = _runtime.BindingProfileName,
         });
 
-    private void Broadcast(object payload)
-    {
-        // Detache : ces evenements viennent du fil du moteur vocal, et une socket lente ne doit
-        // pas retarder une commande que le pilote attend.
-        _ = Task.Run(async () =>
-        {
-            byte[] frame;
+    private void OnShipChanged(object? sender, EventArgs e) => SendShip(evenIfSame: false);
 
-            try
+    /// <summary>
+    /// Pousse l'état du vaisseau, s'il a changé pour qui le regarde.
+    ///
+    /// On compare ce qui part, et non l'instantané : la charge des boucliers frémit sans cesse, et
+    /// un client qui affiche des pourcentages entiers n'a que faire du millième.
+    /// </summary>
+    private void SendShip(bool evenIfSame)
+    {
+        lock (_shipLock)
+        {
+            byte[] frame = JsonSerializer.SerializeToUtf8Bytes(ShipFrame.From(_telemetry), Json);
+
+            if (!evenIfSame && _lastShip is not null && frame.AsSpan().SequenceEqual(_lastShip))
             {
-                frame = JsonSerializer.SerializeToUtf8Bytes(payload, Json);
-            }
-            catch (Exception exception)
-            {
-                // Une serialisation qui echoue dans un Task.Run detache disparait sans laisser
-                // de trace : le flux se tairait, et rien n'expliquerait pourquoi.
-                DiagnosticLog.Warn("API event not serialisable", exception.Message);
                 return;
             }
 
+            _lastShip = frame;
+
+            // Hors du journal : en combat, quatre lignes par seconde noieraient tout le reste.
+            _outbox?.Writer.TryWrite((frame, false));
+        }
+    }
+
+    /// <summary>Met une trame en file. Ne bloque jamais : une commande n'attend pas une socket.</summary>
+    internal void Broadcast(object payload)
+    {
+        try
+        {
+            _outbox?.Writer.TryWrite((JsonSerializer.SerializeToUtf8Bytes(payload, Json), true));
+        }
+        catch (Exception exception)
+        {
+            // Cet appel vient du fil du moteur vocal : une trame illisible ne doit pas l'arreter.
+            DiagnosticLog.Warn("API event not serialisable", exception.Message);
+        }
+    }
+
+    private async Task PushAsync(ChannelReader<(byte[] Frame, bool Logged)> outbox)
+    {
+        await foreach ((byte[] frame, bool logged) in outbox.ReadAllAsync().ConfigureAwait(false))
+        {
             List<WebSocket> targets;
 
             lock (_sockets)
@@ -661,7 +721,10 @@ public sealed class LocalApiServer : IAsyncDisposable
                 targets = [.. _sockets];
             }
 
-            DiagnosticLog.Debug($"broadcast to {targets.Count} streams", $"{frame.Length} bytes");
+            if (logged)
+            {
+                DiagnosticLog.Debug($"broadcast to {targets.Count} streams", $"{frame.Length} bytes");
+            }
 
             foreach (WebSocket socket in targets)
             {
@@ -669,8 +732,10 @@ public sealed class LocalApiServer : IAsyncDisposable
                 {
                     if (socket.State == WebSocketState.Open)
                     {
+                        using CancellationTokenSource patience = new(SendPatience);
+
                         await socket.SendAsync(
-                            frame, WebSocketMessageType.Text, true, CancellationToken.None)
+                            frame, WebSocketMessageType.Text, true, patience.Token)
                             .ConfigureAwait(false);
                     }
                 }
@@ -680,7 +745,7 @@ public sealed class LocalApiServer : IAsyncDisposable
                     Forget(socket);
                 }
             }
-        });
+        }
     }
 
     /// <summary>

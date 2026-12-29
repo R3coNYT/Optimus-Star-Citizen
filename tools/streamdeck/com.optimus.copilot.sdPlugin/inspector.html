@@ -120,6 +120,24 @@
         A toggle on a command Optimus has not switched itself may do the opposite
         of what you expect.
       </div>
+      <div id="live" class="hint"></div>
+    </div>
+
+    <div id="ship-block" class="hidden">
+      <div class="row">
+        <label for="reading">Show</label>
+        <select id="reading">
+          <option value="name">ship name</option>
+          <option value="health">overall condition</option>
+          <option value="shield_level">shield charge</option>
+          <option value="master_mode">master mode</option>
+          <option value="gear">landing gear</option>
+        </select>
+      </div>
+      <div class="hint">
+        Read from the game itself. Needs game telemetry, under Settings in Optimus.
+        A dash means the game has nothing to say about it.
+      </div>
     </div>
 
     <div id="say-block" class="hidden">

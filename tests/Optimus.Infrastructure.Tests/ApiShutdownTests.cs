@@ -1,12 +1,9 @@
 using System.Collections.Concurrent;
-using System.Net;
-using System.Net.Sockets;
 using System.Net.WebSockets;
-using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using Optimus.Core.Api;
 using Optimus.Infrastructure.Api;
-using Optimus.Infrastructure.Hosting;
+using Optimus.Infrastructure.Game;
 
 namespace Optimus.Infrastructure.Tests;
 
@@ -40,11 +37,7 @@ public sealed class ApiShutdownTests : IDisposable
     {
         IReadOnlyList<ApiToken> tokens = ApiTokenStore.Ensure(Path.Combine(_root, "tokens.dat"));
 
-        // Le serveur ne touche au moteur que pour s'abonner a ses evenements : une coquille vide
-        // suffit, et construire le vrai ecrirait dans les donnees du pilote.
-        OptimusRuntime runtime =
-            (OptimusRuntime)RuntimeHelpers.GetUninitializedObject(typeof(OptimusRuntime));
-
+        await using TelemetryLink link = new();
         ConcurrentQueue<string> faults = new();
 
         void Watch(object? sender, FirstChanceExceptionEventArgs e)
@@ -67,8 +60,7 @@ public sealed class ApiShutdownTests : IDisposable
             // C'est une course : on la rejoue assez de fois pour qu'elle se montre.
             for (int round = 0; round < 10; round++)
             {
-                LocalApiServer server = new(runtime, new ApiSettings(true, FreePort()), tokens);
-                Assert.True(await server.StartAsync());
+                LocalApiServer server = await ApiFixture.StartAsync(link, tokens);
 
                 ClientWebSocket[] clients = await Task.WhenAll(
                         Enumerable.Range(0, 12).Select(_ => ConnectAsync(server.Prefix, tokens[0].Secret)))
@@ -104,13 +96,5 @@ public sealed class ApiShutdownTests : IDisposable
         await client.ConnectAsync(address.Uri, CancellationToken.None);
 
         return client;
-    }
-
-    private static int FreePort()
-    {
-        using TcpListener probe = new(IPAddress.Loopback, 0);
-        probe.Start();
-
-        return ((IPEndPoint)probe.LocalEndpoint).Port;
     }
 }

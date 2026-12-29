@@ -1133,6 +1133,18 @@ public sealed class OptimusRuntime : IAsyncDisposable
         return composed.Text;
     }
 
+    /// <summary>
+    /// Le vaisseau est-il en mode combat ?
+    ///
+    /// Le mode principal mesuré l'emporte sur le mode supposé, quand le jeu le rapporte. En
+    /// simulation on garde le supposé : simuler consiste justement à jouer une situation que le
+    /// vaisseau réel ne vit pas, et lire le vrai vaisseau contredirait l'exercice.
+    /// </summary>
+    public bool CombatActive =>
+        !SimulationMode && Telemetry.Snapshot.CombatActive is bool measured
+            ? measured
+            : State.CombatActive;
+
     private ExecutionEnvironment Environment()
     {
         // L'environnement est re-observe a chaque enonce : le jeu a pu perdre le focus entre
@@ -1143,13 +1155,6 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
         // Le mode de vol suit : c'est le seul etat du vaisseau qu'Optimus croie connaitre, et
         // une macro qui branche dessus doit lire ce qu'il croit maintenant, pas au demarrage.
-        // Le mode principal mesure l'emporte sur le mode suppose, quand le jeu le rapporte. En
-        // simulation on garde le suppose : simuler consiste justement a jouer une situation que
-        // le vaisseau reel ne vit pas, et lire le vrai vaisseau contredirait l'exercice.
-        bool combat = !SimulationMode && Telemetry.Snapshot.CombatActive is bool measured
-            ? measured
-            : State.CombatActive;
-
         return SimulationMode
             ? ExecutionEnvironment.Sandbox with
             {
@@ -1162,7 +1167,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
                 GameForeground: game.IsForeground,
                 RequireGameForeground: true,
                 KillSwitchEngaged: KillSwitch,
-                CombatActive: combat);
+                CombatActive: CombatActive);
     }
 
     /// <summary>
@@ -1251,7 +1256,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
         ApiTokens = ApiTokenStore.Ensure();
 
-        LocalApiServer server = new(this, settings, ApiTokens);
+        LocalApiServer server = new(this, Telemetry, settings, ApiTokens);
 
         if (await server.StartAsync().ConfigureAwait(false))
         {

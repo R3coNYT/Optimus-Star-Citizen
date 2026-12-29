@@ -137,6 +137,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         _runtime.Activity += OnActivity;
         _runtime.MicrophoneOpen += OnMicrophone;
         _runtime.StateChanged += OnStateChanged;
+        _runtime.Telemetry.Changed += OnShipChanged;
 
         ToggleListeningCommand = new AsyncRelayCommand(ToggleListeningAsync);
         SendCommand = new AsyncRelayCommand(SendAsync, () => !string.IsNullOrWhiteSpace(Utterance));
@@ -153,6 +154,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         DeleteProfileCommand = new RelayCommand(DeleteProfile, () => Profiles.Count > 1);
         ExportLayoutCommand = new RelayCommand(ExportLayout);
         TestCommandCommand = new AsyncRelayCommand(TestCommandAsync, () => SelectedCommand is not null);
+        Ship = new ShipViewModel(_runtime.Telemetry);
         Settings = new SettingsViewModel(_runtime, Add);
         MacroEditor = new MacroEditorViewModel(_runtime, Add, ReloadMacrosAsync);
         Understanding = new UnderstandingViewModel(_runtime, Add, ReloadMacrosAsync);
@@ -182,6 +184,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             });
         }
     }
+
+    /// <summary>Le vaisseau, tel que le jeu le rapporte.</summary>
+    public ShipViewModel Ship { get; }
 
     public ObservableCollection<ActivityEntry> Journal { get; } = new();
 
@@ -345,7 +350,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public string KillSwitchLabel =>
         Localization.Localizer.T(_runtime.KillSwitch ? "App.Unblock" : "App.KillSwitch");
 
-    public bool CombatActive => _runtime.State.CombatActive;
+    public bool CombatActive => _runtime.CombatActive;
 
     public string GameLabel => _game.IsRunning
         ? Localization.Localizer.T("App.GameDetected",
@@ -909,6 +914,14 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         RefreshBindings();
         MacroEditor.Refresh();
         Understanding.Refresh();
+        Ship.Refresh();
+    });
+
+    private void OnShipChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(() =>
+    {
+        Ship.Refresh();
+        Settings.RefreshTelemetry();
+        Raise(nameof(CombatActive));
     });
 
     private void OnStateChanged(object? sender, EventArgs e)
@@ -1063,6 +1076,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         _runtime.Activity -= OnActivity;
         _runtime.MicrophoneOpen -= OnMicrophone;
         _runtime.StateChanged -= OnStateChanged;
+        _runtime.Telemetry.Changed -= OnShipChanged;
 
         await _runtime.DisposeAsync().ConfigureAwait(false);
     }

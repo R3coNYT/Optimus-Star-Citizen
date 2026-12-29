@@ -42,22 +42,37 @@ let settings = { port: 8731, token: '' };
  */
 let state = { listening: null, kill_switch: null, simulation: null };
 
+/**
+ * Le vaisseau tel que le JEU le rapporte, ou null quand il ne dit rien :
+ * telemetrie eteinte dans Optimus, jeu ferme, ou Optimus trop ancien.
+ *
+ * `ship.states` va de l'identifiant de commande a l'etat reel. Une commande
+ * absente n'est pas « eteinte » : le jeu n'en parle pas.
+ */
+let ship = null;
+
 /** Les touches actuellement visibles, par contexte. */
 const visible = new Map();
 
 /**
  * Ce que chaque touche « executer » croit avoir fait, par contexte.
  *
- * Optimus ne sait pas si vos portes sont ouvertes : le jeu ne remonte rien. Il
- * ne connait que les commutations qu'il a lui-meme provoquees, et le plugin ne
- * peut pas en savoir plus que lui. Cette memoire vaut donc pour ce qu'elle est
- * - le dernier geste reussi depuis CETTE touche, et rien d'autre.
+ * Ne sert que lorsque le jeu ne dit rien : telemetrie eteinte, ou commande qu'il
+ * ne rapporte pas. Cette memoire vaut pour ce qu'elle est - le dernier geste
+ * reussi depuis CETTE touche, et rien d'autre. Des que le jeu parle, sa mesure
+ * passe devant.
  *
  * C'est deja utile : une touche « portes » qui montre le sens de son prochain
  * appui vaut mieux qu'une touche muette. Ce serait mentir que de l'appeler
  * l'etat du vaisseau, et le panneau de reglages le dit au pilote.
  */
 const believed = new Map();
+
+/** Les touches dont l'image vient d'une mesure du jeu. */
+const measured = new Set();
+
+/** La derniere image envoyee a chaque touche « vaisseau ». */
+const drawn = new Map();
 
 /** Relance de la liaison Optimus, en secondes, plafonnee. */
 let backoff = 1;
@@ -84,12 +99,23 @@ function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info) {
 
       case 'willAppear':
         visible.set(data.context, data);
+        drawn.delete(data.context);
         paint(data.context, data.action, (data.payload && data.payload.settings) || {});
         break;
 
       case 'willDisappear':
         visible.delete(data.context);
         believed.delete(data.context);
+        measured.delete(data.context);
+        drawn.delete(data.context);
+        break;
+
+      case 'didReceiveSettings':
+        // Le pilote vient de changer la commande ou la mesure de cette touche :
+        // la repeindre d'apres les anciens reglages montrerait autre chose.
+        visible.set(data.context, data);
+        believed.delete(data.context);
+        paint(data.context, data.action, (data.payload && data.payload.settings) || {});
         break;
 
       case 'keyDown':
@@ -137,6 +163,7 @@ function connectOptimus() {
   if (!settings.token) {
     // Sans jeton il n'y a rien a tenter : l'API refuserait, et un cycle de
     // reconnexion perpetuel masquerait la vraie cause au pilote.
+    ship = null;
     state = { listening: null, kill_switch: null, simulation: null };
     repaint();
     return;
@@ -169,6 +196,12 @@ function connectOptimus() {
         simulation: frame.simulation,
       };
       repaint();
+    } else if (frame.type === 'ship') {
+      // Optimus l'envoie des le branchement, puis a chaque changement. Tout autre
+      // etat du lien que « live » vaut silence : mieux vaut ne rien savoir que
+      // montrer un vaisseau d'il y a dix minutes.
+      ship = frame.phase === 'live' ? frame : null;
+      repaint();
     }
   };
 
@@ -178,6 +211,7 @@ function connectOptimus() {
 
 function retry() {
   optimus = null;
+  ship = null;
   state = { listening: null, kill_switch: null, simulation: null };
   repaint();
 
@@ -262,6 +296,12 @@ async function press(data) {
           || result.status === 'answered' || result.status === 'nochangeneeded') {
         ok(data.context);
 
+        // Le jeu rapporte cette commande : c'est lui qui repeindra la touche, une
+        // fois la porte REELLEMENT ouverte. Rien a supposer ici.
+        if (measured.has(data.context)) {
+          return;
+        }
+
         // Le SENS DEMANDE decide, pas le sens obtenu : « allume » laisse la touche
         // sur allume meme si c'etait deja le cas, et une bascule inverse ce qu'on
         // croyait. Se fier au resultat serait plus fragile - « nochangeneeded »
@@ -311,7 +351,28 @@ function paint(context, action, own) {
       setState(context, state.simulation ? 1 : 0);
       return;
 
-    case 'com.optimus.copilot.command':
+    case 'com.optimus.copilot.ship':
+      draw(context, own.reading || 'name');
+      return;
+
+    case 'com.optimus.copilot.command': {
+      // Le jeu d'abord : s'il dit que les portes sont ouvertes, elles le sont,
+      // meme si le pilote les a ouvertes au clavier.
+      const real = ship && ship.states ? ship.states[own.command] : undefined;
+
+      if (typeof real === 'boolean') {
+        measured.add(context);
+        believed.delete(context);
+        setState(context, real ? 1 : 0);
+        return;
+      }
+
+      // Le jeu vient de se taire : l'image au repos, plutot qu'une mesure perimee.
+      if (measured.delete(context)) {
+        setState(context, 0);
+        return;
+      }
+
       // Une commande a sens unique n'a rien a montrer d'autre que son etat de
       // repos : basculer l'image d'un « leurre » ou d'un « nettoie la visiere »
       // ferait croire a un etat qui n'existe pas.
@@ -319,5 +380,94 @@ function paint(context, action, own) {
         setState(context, believed.get(context) ? 1 : 0);
       }
       return;
+    }
   }
+}
+
+// ----------------------------------------------------------------- la touche « vaisseau »
+
+const COLOURS = { idle: '#8fa9b8', active: '#48c8e8', ok: '#3fd98a', warn: '#e8b54a', bad: '#e8646e' };
+
+const MODES = { navigation: ['NAV', 'idle'], scm: ['SCM', 'warn'], stealth: ['STEALTH', 'active'] };
+
+const GEAR = {
+  deployed: ['DOWN', 'active'],
+  retracted: ['UP', 'idle'],
+  deploying: ['MOVING', 'warn'],
+  retracting: ['MOVING', 'warn'],
+};
+
+/** Ce qu'une touche « vaisseau » affiche : son intitule, sa valeur, sa couleur. */
+function read(reading) {
+  const nothing = ['\u2014', 'idle'];
+  const level = (value) => (typeof value !== 'number'
+    ? nothing
+    : [value + '%', value >= 60 ? 'ok' : value >= 30 ? 'warn' : 'bad']);
+
+  const from = ship && ship.in_vehicle ? ship : {};
+
+  switch (reading) {
+    case 'health': return ['CONDITION'].concat(level(from.health));
+    case 'shield_level': return ['SHIELDS'].concat(level(from.shield_level));
+    case 'master_mode': return ['MODE'].concat(MODES[from.master_mode] || nothing);
+    case 'gear': return ['GEAR'].concat(GEAR[from.gear] || nothing);
+    default: return ['SHIP'].concat(from.name ? [from.name, 'active'] : nothing);
+  }
+}
+
+/** Coupe un nom de vaisseau en trois lignes au plus. */
+function wrap(text) {
+  const lines = [''];
+
+  text.split(/\s+/).forEach((word) => {
+    const last = lines[lines.length - 1];
+
+    if (last && (last + ' ' + word).length > 10) {
+      lines.push(word);
+    } else {
+      lines[lines.length - 1] = (last + ' ' + word).trim();
+    }
+  });
+
+  return lines.slice(0, 3);
+}
+
+function escapeXml(text) {
+  return text.replace(/[<>&"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+}
+
+/**
+ * Dessine la touche. Une image et non un titre : le titre appartient au pilote,
+ * qui peut l'avoir ecrit lui-meme, et sa taille ne s'ajuste pas a la valeur.
+ */
+function draw(context, reading) {
+  const [label, value, tone] = read(reading);
+  const lines = wrap(value);
+  const longest = Math.max(...lines.map((line) => line.length));
+  const size = Math.min(44, Math.floor(200 / Math.max(longest, 1)), Math.floor(84 / lines.length));
+  const top = 88 - ((lines.length - 1) * size * 1.1) / 2 + size * 0.35;
+
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">' +
+    '<rect width="144" height="144" fill="#05090e"/>' +
+    '<rect x="6" y="6" width="132" height="132" fill="none" stroke="#2b5a73" stroke-width="2"/>' +
+    '<g font-family="Bahnschrift, Segoe UI, sans-serif" text-anchor="middle">' +
+    '<text x="72" y="34" font-size="18" fill="#6c8b9c">' + label + '</text>' +
+    lines.map((line, i) =>
+      '<text x="72" y="' + Math.round(top + i * size * 1.1) + '" font-size="' + size +
+      '" font-weight="600" fill="' + COLOURS[tone] + '">' + escapeXml(line) + '</text>').join('') +
+    '</g></svg>';
+
+  // Le Stream Deck recoit une trame par changement du vaisseau, et la plupart ne
+  // concernent pas cette touche : inutile de lui renvoyer la meme image.
+  if (drawn.get(context) === svg) {
+    return;
+  }
+
+  drawn.set(context, svg);
+  send({
+    event: 'setImage',
+    context: context,
+    payload: { image: 'data:image/svg+xml;charset=utf8,' + encodeURIComponent(svg), target: 0 },
+  });
 }
