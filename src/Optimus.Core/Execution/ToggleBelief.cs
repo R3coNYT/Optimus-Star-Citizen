@@ -26,8 +26,9 @@ namespace Optimus.Core.Execution;
 /// amoindrie de celui d'après. C'est la raison d'être de cette indirection plutôt que d'un champ
 /// rempli à la construction.
 ///
-/// Ne concerne que les commandes sans action dirigée liée : lorsque <c>v_lights_off</c> a une
-/// touche, il n'y a plus rien à supposer.
+/// La mémoire ne retient que les commandes sans action dirigée liée : lorsque
+/// <c>v_lights_off</c> a une touche, la renvoyer est sans danger et il n'y a rien à supposer. Une
+/// mesure du jeu, elle, vaut pour les deux.
 /// </summary>
 public sealed class ToggleBelief
 {

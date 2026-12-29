@@ -245,9 +245,12 @@ public sealed class CommandExecutor
                 Array.Empty<SequenceStepTrace>(), Elapsed(start), guard.Detail, polarity);
         }
 
-        // Une action dirigee est idempotente : la reenvoyer ne peut pas nuire, donc rien a
-        // supposer. C'est seulement sur une bascule qu'un appui de trop fait l'inverse.
-        if (!directed && !command.IsPassive && _belief.IsRedundant(command.Id, polarity))
+        // Une action dirigee est idempotente : la reenvoyer ne peut pas nuire, donc un simple
+        // souvenir ne suffit pas a la retenir. Une MESURE, si : quand le jeu dit que les feux sont
+        // allumes, repondre « deja fait » est exact, et c'est ce que le pilote attend d'entendre.
+        bool verifiable = !directed || _belief.IsObserved(command.Id);
+
+        if (verifiable && !command.IsPassive && _belief.IsRedundant(command.Id, polarity))
         {
             return new ExecutionResult(
                 traceId, ExecutionStatus.NoChangeNeeded, null, command, guard,

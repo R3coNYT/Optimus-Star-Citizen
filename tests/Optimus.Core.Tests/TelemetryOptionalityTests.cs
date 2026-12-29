@@ -1,6 +1,8 @@
+using Optimus.Core.Domain.Bindings;
 using Optimus.Core.Domain.Commands;
 using Optimus.Core.Execution;
 using Optimus.Core.Game;
+using Optimus.Core.Loading;
 
 namespace Optimus.Core.Tests;
 
@@ -217,5 +219,81 @@ public sealed class TelemetryOptionalityTests
     {
         Assert.False(TelemetrySettings.Disabled.Enabled);
         Assert.Equal(2942, TelemetrySettings.Disabled.Port);
+    }
+
+    // ------------------------------------------------------- les touches dédiées, et la mesure
+
+    /// <summary>
+    /// Signalé le 2026-12-29 : feux allumés, le pilote redemande « allume les lumières », et
+    /// Optimus rappuie au lieu de dire que c'est déjà fait.
+    ///
+    /// Une touche dédiée échappait à toute vérification, parce que la renvoyer est sans danger.
+    /// Mais quand le jeu <b>mesure</b> l'état, répondre « déjà fait » n'est plus un pari.
+    /// </summary>
+    [Fact]
+    public async Task Une_touche_dediee_ne_part_pas_si_le_jeu_dit_que_c_est_deja_fait()
+    {
+        (CommandExecutor executor, SimulatedInputEngine engine, _) = WithDirectedLights();
+        executor.Belief.Observer = new ShipSnapshot(InGame: true, InVehicle: true, LightsOn: true).Observed;
+
+        ExecutionResult result = await AskForLights(executor);
+
+        Assert.Equal(ExecutionStatus.NoChangeNeeded, result.Status);
+        Assert.Empty(engine.Events);
+    }
+
+    /// <summary>Le pilote qui insiste est obéi : la mesure peut se tromper, pas l'enfermer.</summary>
+    [Fact]
+    public async Task Insister_envoie_la_touche_dediee_malgre_la_mesure()
+    {
+        (CommandExecutor executor, SimulatedInputEngine engine, ManualClock clock) = WithDirectedLights();
+        executor.Belief.Observer = new ShipSnapshot(InGame: true, InVehicle: true, LightsOn: true).Observed;
+
+        Assert.Equal(ExecutionStatus.NoChangeNeeded, (await AskForLights(executor)).Status);
+        clock.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(ExecutionStatus.Simulated, (await AskForLights(executor)).Status);
+        Assert.NotEmpty(engine.Events);
+    }
+
+    /// <summary>
+    /// Sans mesure, rien ne change : la mémoire seule ne suffit pas à retenir une touche dédiée,
+    /// que l'on peut toujours renvoyer sans risque.
+    /// </summary>
+    [Fact]
+    public async Task Sans_mesure_une_touche_dediee_part_toujours()
+    {
+        (CommandExecutor executor, SimulatedInputEngine engine, ManualClock clock) = WithDirectedLights();
+
+        await AskForLights(executor);
+        clock.Advance(TimeSpan.FromSeconds(5));
+        engine.Reset();
+
+        Assert.Equal(ExecutionStatus.Simulated, (await AskForLights(executor)).Status);
+        Assert.NotEmpty(engine.Events);
+    }
+
+    private static readonly CommandCatalog Catalog = JsonCatalogLoader.LoadCatalog(
+        Path.Combine(TestData.RepositoryRoot, "data", "commands", "starcitizen.core.json")).Value;
+
+    private static (CommandExecutor, SimulatedInputEngine, ManualClock) WithDirectedLights()
+    {
+        string root = TestData.RepositoryRoot;
+        BindingProfile bindings = JsonCatalogLoader.LoadBindingProfile(
+            Path.Combine(root, "data", "bindings", "starcitizen", "defaults-4.9.json")).Value
+            .WithOverrides([new Binding("lights_controller/v_lights_on", InputSpec.Simple("F13"))]);
+
+        SimulatedInputEngine engine = new();
+        ManualClock clock = new();
+
+        return (new CommandExecutor(Catalog, bindings, engine, guard: new ExecutionGuard(clock)), engine, clock);
+    }
+
+    private static Task<ExecutionResult> AskForLights(CommandExecutor executor)
+    {
+        Assert.True(Catalog.TryGet(Lights, out CommandDefinition? lights));
+
+        return executor.ExecuteCommandAsync(
+            lights!, ExecutionEnvironment.Sandbox, SequenceOptions.Instant, polarity: CommandPolarity.On);
     }
 }
