@@ -54,16 +54,19 @@ public sealed class LocalApiServer : IAsyncDisposable
     private readonly ApiSettings _settings;
     private readonly IReadOnlyList<ApiToken> _tokens;
     private readonly ApiRateLimiter _limiter;
-    private readonly List<WebSocket> _sockets = new();
-    private readonly SemaphoreSlim _socketLock = new(1, 1);
 
     /// <summary>
-    /// Le serveur a rendu ses ressources.
+    /// Les flux ouverts, protégés par un <c>lock</c> sur la liste elle-même.
     ///
-    /// <c>volatile</c> parce qu'il est posé par le fil qui ferme et lu par ceux qui finissent de
-    /// se dérouler : c'est exactement la course que ce drapeau sert à arbitrer.
+    /// C'était un <c>SemaphoreSlim</c>, qu'il fallait détruire en fermant alors que des flux
+    /// finissaient encore de s'en servir : d'où un « API request failed » dans le journal du
+    /// pilote, corrigé à moitié le 2026-12-21 et revu le 2026-12-29. Un <c>lock</c> ne se détruit
+    /// pas, et la course disparaît avec lui.
     /// </summary>
-    private volatile bool _closed;
+    private readonly List<WebSocket> _sockets = new();
+
+    /// <summary>Temps laissé aux clients pour répondre à l'adieu, avant de s'en passer.</summary>
+    private static readonly TimeSpan FarewellDelay = TimeSpan.FromSeconds(1);
 
     private HttpListener? _listener;
     private CancellationTokenSource? _stopping;
@@ -575,15 +578,9 @@ public sealed class LocalApiServer : IAsyncDisposable
         HttpListenerWebSocketContext socket =
             await context.AcceptWebSocketAsync(agreed).ConfigureAwait(false);
 
-        await _socketLock.WaitAsync().ConfigureAwait(false);
-
-        try
+        lock (_sockets)
         {
             _sockets.Add(socket.WebSocket);
-        }
-        finally
-        {
-            _socketLock.Release();
         }
 
         DiagnosticLog.Debug($"event stream opened · {token.Name}", null);
@@ -612,7 +609,7 @@ public sealed class LocalApiServer : IAsyncDisposable
         }
         finally
         {
-            await ForgetAsync(socket.WebSocket).ConfigureAwait(false);
+            Forget(socket.WebSocket);
         }
     }
 
@@ -659,15 +656,9 @@ public sealed class LocalApiServer : IAsyncDisposable
 
             List<WebSocket> targets;
 
-            await _socketLock.WaitAsync().ConfigureAwait(false);
-
-            try
+            lock (_sockets)
             {
                 targets = [.. _sockets];
-            }
-            finally
-            {
-                _socketLock.Release();
             }
 
             DiagnosticLog.Debug($"broadcast to {targets.Count} streams", $"{frame.Length} bytes");
@@ -686,53 +677,21 @@ public sealed class LocalApiServer : IAsyncDisposable
                 catch (Exception exception)
                 {
                     DiagnosticLog.Debug("event stream broken", exception.Message);
-                    await ForgetAsync(socket).ConfigureAwait(false);
+                    Forget(socket);
                 }
             }
         });
     }
 
     /// <summary>
-    /// Retire un flux de la liste, et le libère.
-    ///
-    /// <b>Supporte un serveur déjà fermé</b>, et c'est tout l'objet du drapeau : le <c>finally</c>
-    /// d'<see cref="EventsAsync"/> s'exécute quand le client s'en va, ce qui arrive aussi — et
-    /// surtout — au moment où Optimus s'arrête. Le verrou a alors disparu, et l'attente levait une
-    /// <c>ObjectDisposedException</c> rapportée comme « API request failed » : une erreur dans le
-    /// journal du pilote pour un évènement parfaitement normal, observée le 2026-12-21 à 19:07:55
-    /// en quittant la 0.1.14.
-    ///
-    /// Il n'y a alors plus rien à retirer — <see cref="CloseSocketsAsync"/> a vidé la liste et
-    /// fermé chaque flux — mais le socket reste à libérer, faute de quoi la correction troquerait
-    /// une ligne de journal contre une fuite.
+    /// Retire un flux de la liste, et le libère. Sans danger sur un serveur déjà fermé : le
+    /// <c>finally</c> d'<see cref="EventsAsync"/> s'exécute aussi, et surtout, à ce moment-là.
     /// </summary>
-    private async Task ForgetAsync(WebSocket socket)
+    private void Forget(WebSocket socket)
     {
-        if (_closed)
-        {
-            socket.Dispose();
-            return;
-        }
-
-        try
-        {
-            await _socketLock.WaitAsync().ConfigureAwait(false);
-        }
-        catch (ObjectDisposedException)
-        {
-            // Ferme entre le test ci-dessus et cette attente. Le drapeau reduit la fenetre, il ne
-            // la supprime pas : seul ce rattrapage la ferme vraiment.
-            socket.Dispose();
-            return;
-        }
-
-        try
+        lock (_sockets)
         {
             _sockets.Remove(socket);
-        }
-        finally
-        {
-            _socketLock.Release();
         }
 
         socket.Dispose();
@@ -742,33 +701,44 @@ public sealed class LocalApiServer : IAsyncDisposable
     {
         List<WebSocket> targets;
 
-        await _socketLock.WaitAsync().ConfigureAwait(false);
-
-        try
+        lock (_sockets)
         {
             targets = [.. _sockets];
             _sockets.Clear();
         }
-        finally
+
+        if (targets.Count == 0)
         {
-            _socketLock.Release();
+            return;
         }
 
-        foreach (WebSocket socket in targets)
-        {
-            try
-            {
-                await socket.CloseAsync(
-                    WebSocketCloseStatus.NormalClosure, "Optimus is shutting down", CancellationToken.None)
-                    .ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                // Deja tombee.
-            }
+        // Dire au revoir est une politesse, pas une condition pour s'arreter. Mesure le 2026-12-29 :
+        // si un client disparait pendant l'adieu, CloseAsync peut BLOQUER le fil appelant, dans
+        // .NET et sans que le jeton d'annulation y change rien. « Quitter » et « Enregistrer »
+        // figeaient avec lui. D'ou un fil a part pour chacun, et une patience bornee.
+        using CancellationTokenSource patience = new(FarewellDelay);
+        CancellationToken expired = patience.Token;
 
-            socket.Dispose();
+        Task farewells = Task.WhenAll(
+            targets.Select(socket => Task.Run(() => DismissAsync(socket, expired), CancellationToken.None)));
+
+        await Task.WhenAny(farewells, Task.Delay(FarewellDelay * 2)).ConfigureAwait(false);
+    }
+
+    private static async Task DismissAsync(WebSocket socket, CancellationToken patience)
+    {
+        try
+        {
+            await socket.CloseAsync(
+                WebSocketCloseStatus.NormalClosure, "Optimus is shutting down", patience)
+                .ConfigureAwait(false);
         }
+        catch (Exception)
+        {
+            // Deja tombee, ou restee sans reponse.
+        }
+
+        socket.Dispose();
     }
 
     // ------------------------------------------------------------------------ le plomberie
@@ -956,13 +926,5 @@ public sealed class LocalApiServer : IAsyncDisposable
         return WriteAsync(context, status, new { error = reason });
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        await StopAsync().ConfigureAwait(false);
-
-        // Avant de rendre le verrou : ce qui finit de se derouler doit pouvoir le constater.
-        _closed = true;
-
-        _socketLock.Dispose();
-    }
+    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
 }
