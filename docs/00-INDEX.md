@@ -21,6 +21,7 @@ An AI voice copilot for Star Citizen. A local Windows application: self-containe
 | [13 — Risks, tests, decisions](13-risks-tests-decisions.md) | cross-cutting | Risk register, preliminary spikes, test strategy, the decision log, open questions |
 | [14 — Project structure](14-project-structure.md) | Phase 77 | Solution tree, dependency graph, conventions |
 | [15 — Code signing](15-code-signing.md) | cross-cutting | SignPath Foundation conditions, build pipeline, signing policy, what is left to do |
+| [16 — Ideas for later](16-ideas.md) | cross-cutting | What to build next, in the suggested order, and the limits that apply |
 
 *The measurement records under [`spikes/`](spikes/) are kept in French, as written on the day.
 They are dated evidence of what was measured on a given machine; a translation would be a

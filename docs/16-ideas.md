@@ -1,0 +1,21 @@
+# 16 — Ideas for later
+
+Noted on 2026-12-30, after studying two community tools: [Spooner Systems](https://systems.citizenspooner.com)
+and [CommandGlass](https://robertogeek.com/CommandGlass/en/). Nothing here is started. The order is
+the suggested one.
+
+| # | Idea | What it takes |
+|---|---|---|
+| 1 | **Spoken alerts.** Optimus speaks up on its own: missile, shields down, hull critical, out of oxygen, low fuel | The most useful one, and Optimus can already speak. Each alert can be switched off |
+| 2 | **Spoken questions.** “How much fuel?”, “When do we arrive?”, “Where are we?”, “What is my contract?” | Neither tool does it. The game already sends the data |
+| 3 | **More readings in the Cockpit and on the Stream Deck.** Fuel, jump time left, health, oxygen | Extends the ship panel and the “Ship status” key |
+| 4 | **A page for tablets** | Optimus must open up to the home network, with secure pairing |
+| 5 | **Mining by voice.** Say the scan number, hear the mineral | The mineral data must first be extracted from the game |
+
+## Limits that apply to all of them
+
+- **An alert never presses a key.** CIG's licence allows a display to follow telemetry, never a
+  gameplay action. Optimus may say “missile!”; it may not launch the decoys by itself.
+- **Telemetry stays on the pilot's machine** and its local peripherals.
+- **Telemetry stays optional.** With it off, Optimus behaves exactly as before.
+- **No code or file taken from either tool**: their licences forbid it.
