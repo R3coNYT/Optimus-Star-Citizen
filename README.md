@@ -30,8 +30,9 @@ us (`docs/13`): scancode injection is proven inside the game, the 627 real Star 
 bindings are imported, and the `utterance → intent → guard → binding → input` pipeline runs end
 to end.
 
-The desktop application covers listening, the catalogue, key bindings, macros, settings, and what
-Optimus failed to understand. A command-line test bench doubles all of it, with no microphone, no
+The desktop application covers listening, the catalogue, key bindings, macros, settings, what
+Optimus failed to understand, and a Shop tab: prices and where to buy, from the players' site
+[UEX](https://uexcorp.space). A command-line test bench doubles all of it, with no microphone, no
 keyboard and no game.
 
 ```bash
@@ -134,10 +135,15 @@ Concretely, three things reach the network, and only three:
 |---|---|---|
 | Neural voice and free-speech models | if you tick them in the installer | `huggingface.co` |
 | The text of an utterance | only if *you* enable the optional LLM and supply your own key | the provider *you* choose |
+| The Shop tab's price lists | when *you* press “Load prices” or “Update”, or once a day if *you* tick it | `api.uexcorp.uk` |
 | Nothing else | — | — |
 
 Speech recognition, intent resolution and key injection all run on your machine. The LLM is off by
-default; with it off, Optimus never opens a connection while running.
+default, and so is the daily price update; leave both off and press nothing in the Shop tab, and
+Optimus never opens a connection to the internet while running.
+
+The price request carries no key, no identity and nothing about what you look for: Optimus downloads
+the whole lists and searches them on your machine. Like any web server, UEX sees your IP address.
 
 ## Licence
 

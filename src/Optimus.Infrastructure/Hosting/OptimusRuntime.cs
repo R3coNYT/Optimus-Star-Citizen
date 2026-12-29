@@ -228,6 +228,9 @@ public sealed class OptimusRuntime : IAsyncDisposable
     /// </summary>
     public TelemetryLink Telemetry { get; }
 
+    /// <summary>Les prix de la boutique. Muets tant que le pilote n'en a pas demandé.</summary>
+    public Shop.ShopService Shop { get; } = new();
+
     public CopilotState State { get; }
 
     /// <summary>Moteur simulé, toujours présent : c'est lui qui trace ce qui aurait été envoyé.</summary>
@@ -1522,6 +1525,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
         }
 
         await Telemetry.DisposeAsync().ConfigureAwait(false);
+        Shop.Dispose();
 
         if (_model is not null)
         {

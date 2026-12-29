@@ -155,6 +155,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         ExportLayoutCommand = new RelayCommand(ExportLayout);
         TestCommandCommand = new AsyncRelayCommand(TestCommandAsync, () => SelectedCommand is not null);
         Ship = new ShipViewModel(_runtime.Telemetry);
+        Shop = new ShopViewModel(_runtime);
         Settings = new SettingsViewModel(_runtime, Add);
         MacroEditor = new MacroEditorViewModel(_runtime, Add, ReloadMacrosAsync);
         Understanding = new UnderstandingViewModel(_runtime, Add, ReloadMacrosAsync);
@@ -187,6 +188,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
 
     /// <summary>Le vaisseau, tel que le jeu le rapporte.</summary>
     public ShipViewModel Ship { get; }
+
+    /// <summary>Les prix, et où acheter.</summary>
+    public ShopViewModel Shop { get; }
 
     public ObservableCollection<ActivityEntry> Journal { get; } = new();
 
@@ -915,6 +919,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         MacroEditor.Refresh();
         Understanding.Refresh();
         Ship.Refresh();
+        Shop.Refresh();
     });
 
     private void OnShipChanged(object? sender, EventArgs e) => _dispatcher.BeginInvoke(() =>

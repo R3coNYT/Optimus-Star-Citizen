@@ -429,4 +429,35 @@
   <sys:String x:Key="Ship.Deployed">Sorti</sys:String>
   <sys:String x:Key="Ship.Retracted">Rentré</sys:String>
   <sys:String x:Key="Ship.Moving">En mouvement</sys:String>
+  <!-- Boutique -->
+  <sys:String x:Key="Shop.Title">Boutique</sys:String>
+  <sys:String x:Key="Shop.Search">Cherchez un objet, un vaisseau ou une marchandise : « p4 ar », « cutlass »…</sys:String>
+  <sys:String x:Key="Shop.KindAll">Tout</sys:String>
+  <sys:String x:Key="Shop.KindItem">Objet</sys:String>
+  <sys:String x:Key="Shop.KindVehicle">Vaisseau</sys:String>
+  <sys:String x:Key="Shop.KindRental">Location</sys:String>
+  <sys:String x:Key="Shop.KindCommodity">Marchandise (au SCU)</sys:String>
+  <sys:String x:Key="Shop.KindItems">Objets</sys:String>
+  <sys:String x:Key="Shop.KindVehicles">Vaisseaux à acheter</sys:String>
+  <sys:String x:Key="Shop.KindRentals">Vaisseaux à louer</sys:String>
+  <sys:String x:Key="Shop.KindCommodities">Marchandises (au SCU)</sys:String>
+  <sys:String x:Key="Shop.Load">Charger les prix</sys:String>
+  <sys:String x:Key="Shop.Update">Mettre à jour</sys:String>
+  <sys:String x:Key="Shop.Daily">Mettre à jour une fois par jour</sys:String>
+  <sys:String x:Key="Shop.DailyHint">À l'ouverture de cet onglet, si les prix ont plus d'un jour. Décoché, Optimus ne télécharge que lorsque vous cliquez.</sys:String>
+  <sys:String x:Key="Shop.Loading">Chargement des prix…</sys:String>
+  <sys:String x:Key="Shop.Empty">Aucun prix pour l'instant. « Charger les prix » les télécharge depuis UEX (environ 1 Mo).</sys:String>
+  <sys:String x:Key="Shop.Loaded">Résultats : {0} · prix chargés le {1}</sys:String>
+  <sys:String x:Key="Shop.FailedEmpty">UEX ne répond pas. Vérifiez votre connexion, puis réessayez.</sys:String>
+  <sys:String x:Key="Shop.FailedKept">UEX ne répond pas. Les prix du {0} restent affichés.</sys:String>
+  <sys:String x:Key="Shop.PickOne">Choisissez un article pour voir où l'acheter</sys:String>
+  <sys:String x:Key="Shop.ARTICLE">ARTICLE</sys:String>
+  <sys:String x:Key="Shop.DES">DÈS (aUEC)</sys:String>
+  <sys:String x:Key="Shop.ACHAT">ACHAT</sys:String>
+  <sys:String x:Key="Shop.VENTE">REVENTE</sys:String>
+  <sys:String x:Key="Shop.LIEU">LIEU</sys:String>
+  <sys:String x:Key="Shop.RELEVE">RELEVÉ</sys:String>
+  <sys:String x:Key="Shop.Today">aujourd'hui</sys:String>
+  <sys:String x:Key="Shop.DaysAgo">il y a {0} j</sys:String>
+  <sys:String x:Key="Shop.Source">Prix en aUEC, relevés par des joueurs et publiés par UEX (uexcorp.space). Ils peuvent être faux ou dépassés.</sys:String>
 </ResourceDictionary>

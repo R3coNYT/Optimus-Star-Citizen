@@ -433,4 +433,35 @@
   <sys:String x:Key="Ship.Deployed">Deployed</sys:String>
   <sys:String x:Key="Ship.Retracted">Retracted</sys:String>
   <sys:String x:Key="Ship.Moving">Moving</sys:String>
+  <!-- Shop -->
+  <sys:String x:Key="Shop.Title">Shop</sys:String>
+  <sys:String x:Key="Shop.Search">Look for an item, a ship or a commodity: “p4 ar”, “cutlass”…</sys:String>
+  <sys:String x:Key="Shop.KindAll">Everything</sys:String>
+  <sys:String x:Key="Shop.KindItem">Item</sys:String>
+  <sys:String x:Key="Shop.KindVehicle">Ship</sys:String>
+  <sys:String x:Key="Shop.KindRental">Rental</sys:String>
+  <sys:String x:Key="Shop.KindCommodity">Commodity (per SCU)</sys:String>
+  <sys:String x:Key="Shop.KindItems">Items</sys:String>
+  <sys:String x:Key="Shop.KindVehicles">Ships to buy</sys:String>
+  <sys:String x:Key="Shop.KindRentals">Ships to rent</sys:String>
+  <sys:String x:Key="Shop.KindCommodities">Commodities (per SCU)</sys:String>
+  <sys:String x:Key="Shop.Load">Load prices</sys:String>
+  <sys:String x:Key="Shop.Update">Update</sys:String>
+  <sys:String x:Key="Shop.Daily">Update once a day</sys:String>
+  <sys:String x:Key="Shop.DailyHint">When this tab opens, if the prices are more than a day old. Unticked, Optimus only downloads when you click.</sys:String>
+  <sys:String x:Key="Shop.Loading">Loading prices…</sys:String>
+  <sys:String x:Key="Shop.Empty">No prices yet. “Load prices” downloads them from UEX (about 1 MB).</sys:String>
+  <sys:String x:Key="Shop.Loaded">Results: {0} · prices loaded {1}</sys:String>
+  <sys:String x:Key="Shop.FailedEmpty">UEX is not answering. Check your connection, then try again.</sys:String>
+  <sys:String x:Key="Shop.FailedKept">UEX is not answering. Prices from {0} are still shown.</sys:String>
+  <sys:String x:Key="Shop.PickOne">Pick an article to see where to buy it</sys:String>
+  <sys:String x:Key="Shop.ARTICLE">ARTICLE</sys:String>
+  <sys:String x:Key="Shop.DES">FROM (aUEC)</sys:String>
+  <sys:String x:Key="Shop.ACHAT">BUY</sys:String>
+  <sys:String x:Key="Shop.VENTE">SELL</sys:String>
+  <sys:String x:Key="Shop.LIEU">PLACE</sys:String>
+  <sys:String x:Key="Shop.RELEVE">REPORTED</sys:String>
+  <sys:String x:Key="Shop.Today">today</sys:String>
+  <sys:String x:Key="Shop.DaysAgo">{0} d ago</sys:String>
+  <sys:String x:Key="Shop.Source">Prices in aUEC, reported by players and published by UEX (uexcorp.space). They can be wrong or out of date.</sys:String>
 </ResourceDictionary>

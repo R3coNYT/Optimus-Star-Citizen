@@ -178,6 +178,24 @@ installation path, updates, reset.
 
 ---
 
+### 13. SHOP — *what does it cost, and where do I buy it?*
+
+A search over items, ships to buy or rent, and commodities. On the left, the matches with their
+lowest price; on the right, every shop that sells or buys back the chosen article, cheapest first,
+with the age of each report (highlighted past 30 days).
+
+- **Consulting only.** Nothing here touches the game or the keyboard.
+- **Nothing is downloaded until the pilot clicks.** The lists then live in
+  `%APPDATA%\Optimus\shop\catalog.json` and work offline. The daily update is off by default, and
+  runs when the tab opens, never at startup.
+- **An outage never costs the prices already loaded.**
+- **Forgiving search**: hyphens, accents and word order do not matter (“p4 ar” finds “P4-AR”).
+
+Source: the public lists of [UEX](https://uexcorp.space/api/documentation/), reported by players, no
+key required.
+
+---
+
 ## 10.4 First run (a wizard, ≤ 5 steps)
 
 ```

@@ -18,6 +18,7 @@ namespace Optimus.Core.Loading;
 /// Télémétrie officielle du jeu. Éteinte par défaut : tout fonctionne sans elle, et la phrase de
 /// passe ne figure pas ici — c'est un secret, il est chiffré à part.
 /// </param>
+/// <param name="Shop">La boutique. Ne télécharge rien d'elle-même par défaut.</param>
 public sealed record UserProfile(
     string Id,
     string DisplayName,
@@ -32,7 +33,8 @@ public sealed record UserProfile(
     string? ActiveBindingProfile = null,
     Api.ApiSettings? Api = null,
     Speech.WhisperSettings? Whisper = null,
-    Game.TelemetrySettings? Telemetry = null)
+    Game.TelemetrySettings? Telemetry = null,
+    Shop.ShopSettings? Shop = null)
 {
     public static UserProfile Default { get; } =
         new("default", "Pilote", "optimus", VoiceInputSettings.Default);
@@ -92,7 +94,8 @@ public static class ProfileLoader
             GetString(root, "active_binding_profile"),
             ReadApi(root),
             ReadWhisper(root),
-            ReadTelemetry(root));
+            ReadTelemetry(root),
+            new Shop.ShopSettings(GetBool(root, "shop", "daily_update") ?? false));
 
         return new LoadResult<UserProfile>(profile, issues);
     }

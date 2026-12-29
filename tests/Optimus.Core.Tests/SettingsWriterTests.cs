@@ -56,6 +56,19 @@ public sealed class SettingsWriterTests : IDisposable
     }
 
     [Fact]
+    public void La_boutique_ne_se_met_pas_a_jour_seule_sauf_si_on_le_demande()
+    {
+        string path = Copy(Path.Combine("data", "profiles", "default.json"), "profile.json");
+        Assert.False(ProfileLoader.Load(path).Value.Shop!.DailyUpdate);
+
+        SettingsWriter.SaveShop(path, new Shop.ShopSettings(DailyUpdate: true));
+
+        UserProfile reloaded = ProfileLoader.Load(path).Value;
+        Assert.True(reloaded.Shop!.DailyUpdate);
+        Assert.Equal("optimus", reloaded.PreferredCopilot);
+    }
+
+    [Fact]
     public void Ecrire_les_curseurs_preserve_le_lexique_et_les_regles()
     {
         string path = Copy(Path.Combine("data", "copilots", "optimus", "personality.json"), "personality.json");

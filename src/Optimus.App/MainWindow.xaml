@@ -432,6 +432,136 @@
         </Grid>
       </TabItem>
 
+      <!-- ============================= Boutique ============================= -->
+      <TabItem Header="{DynamicResource Shop.Title}" DataContext="{Binding Shop}"
+               IsSelected="{Binding IsOpen, Mode=OneWayToSource}">
+        <Grid Margin="0,12,0,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="200" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{DynamicResource Shop.Search}" />
+            <TextBlock Grid.Column="0" Text="{DynamicResource Shop.Search}" Margin="12,0" IsHitTestVisible="False"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Query}" Value="">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+            <ComboBox Grid.Column="1" Margin="8,0,0,0" SelectedIndex="{Binding KindIndex}">
+              <ComboBoxItem Content="{DynamicResource Shop.KindAll}" />
+              <ComboBoxItem Content="{DynamicResource Shop.KindItems}" />
+              <ComboBoxItem Content="{DynamicResource Shop.KindVehicles}" />
+              <ComboBoxItem Content="{DynamicResource Shop.KindRentals}" />
+              <ComboBoxItem Content="{DynamicResource Shop.KindCommodities}" />
+            </ComboBox>
+            <Button Grid.Column="2" Margin="8,0,0,0" Command="{Binding UpdateCommand}"
+                    Content="{Binding UpdateLabel}" />
+          </Grid>
+
+          <Grid Grid.Row="1" Margin="0,8,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding State}" Foreground="{StaticResource TextMuted}"
+                       VerticalAlignment="Center" TextWrapping="Wrap" />
+            <CheckBox Grid.Column="1" Margin="12,0,0,0" IsChecked="{Binding DailyUpdate}"
+                      Content="{DynamicResource Shop.Daily}" ToolTip="{DynamicResource Shop.DailyHint}" />
+          </Grid>
+
+          <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="5*" />
+              <ColumnDefinition Width="8*" />
+            </Grid.ColumnDefinitions>
+
+            <ListView Grid.Column="0" ItemsSource="{Binding Articles}" SelectedItem="{Binding Selected}"
+                      ItemContainerStyle="{StaticResource GridRow}">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="{DynamicResource Shop.ARTICLE}" Width="190">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                          <TextBlock Text="{Binding Category}" FontSize="10" TextTrimming="CharacterEllipsis"
+                                     Foreground="{StaticResource TextMuted}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="{DynamicResource Shop.DES}" Width="105" DisplayMemberBinding="{Binding Price}" />
+                </GridView>
+              </ListView.View>
+            </ListView>
+
+            <Grid Grid.Column="1" Margin="12,0,0,0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="{Binding OffersTitle}" Style="{StaticResource Label}" Margin="0,0,0,6" />
+              <ListView Grid.Row="1" ItemsSource="{Binding Offers}" ItemContainerStyle="{StaticResource GridRow}">
+                <ListView.View>
+                  <GridView>
+                    <GridViewColumn Header="{DynamicResource Shop.ACHAT}" Width="85" DisplayMemberBinding="{Binding Buy}" />
+                    <GridViewColumn Header="{DynamicResource Shop.VENTE}" Width="85" DisplayMemberBinding="{Binding Sell}" />
+                    <GridViewColumn Header="{DynamicResource Shop.LIEU}" Width="270">
+                      <GridViewColumn.CellTemplate>
+                        <DataTemplate>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Place}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Place}" />
+                            <TextBlock Text="{Binding Shop}" FontSize="10" TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource TextMuted}" ToolTip="{Binding Shop}" />
+                          </StackPanel>
+                        </DataTemplate>
+                      </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{DynamicResource Shop.RELEVE}" Width="90">
+                      <GridViewColumn.CellTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding Age}">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding IsOld}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                        </DataTemplate>
+                      </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                  </GridView>
+                </ListView.View>
+              </ListView>
+            </Grid>
+          </Grid>
+
+          <TextBlock Grid.Row="3" Text="{DynamicResource Shop.Source}" Style="{StaticResource Hint}" />
+        </Grid>
+      </TabItem>
+
       <!-- ============================= Réglages ============================= -->
       <TabItem Header="{DynamicResource Settings.Reglages}" DataContext="{Binding Settings}">
         <Grid Margin="0,12,0,0">

@@ -11,6 +11,9 @@ the suggested one.
 | 3 | **More readings in the Cockpit and on the Stream Deck.** Fuel, jump time left, health, oxygen | Extends the ship panel and the “Ship status” key |
 | 4 | **A page for tablets** | Optimus must open up to the home network, with secure pairing |
 | 5 | **Mining by voice.** Say the scan number, hear the mineral | The mineral data must first be extracted from the game |
+| 6 | **Shop by voice.** “Where can I buy a P4-AR?” | The Shop tab exists; this is a spoken question on top of it |
+| 7 | **3D map** of Stanton, Pyro and Nyx: places, services, current jump | Positions and rotation from [VerseTime](https://github.com/dydrmr/VerseTime) (GPL-3.0, to be credited). The game gives place names, never exact coordinates |
+| 8 | **Ship silhouette** with its shields and hull state | Drawn by us: the game's 3D models belong to CIG and stay out of this repository |
 
 ## Limits that apply to all of them
 

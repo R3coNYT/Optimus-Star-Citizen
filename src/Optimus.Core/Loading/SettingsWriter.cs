@@ -168,6 +168,15 @@ public static class SettingsWriter
         });
     }
 
+    /// <summary>Écrit les réglages de la boutique.</summary>
+    public static void SaveShop(string profilePath, Shop.ShopSettings settings)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(profilePath);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        Patch(profilePath, root => Section(root, "shop")["daily_update"] = settings.DailyUpdate);
+    }
+
     /// <summary>Écrit les réglages de l'étage conversationnel.</summary>
     public static void SaveAi(string profilePath, Ai.AiSettings settings)
     {
