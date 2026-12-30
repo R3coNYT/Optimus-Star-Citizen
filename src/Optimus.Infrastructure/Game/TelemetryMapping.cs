@@ -65,8 +65,37 @@ internal static class TelemetryMapping
             QuantumDestination: Named(vehicle.QuantumTravel?.Destination?.DisplayName),
             QuantumEta: vehicle.QuantumTravel is { HasEtaSeconds: true } travel
                 ? (int)Math.Clamp(Math.Round(travel.EtaSeconds), 0, 86400)
-                : null);
+                : null,
+            Shape: vehicle.Type switch
+            {
+                VehicleType.Ground => ShipShape.Ground,
+                VehicleType.Gravlev => ShipShape.Bike,
+                _ => ShipDrawing.Recognize(vehicle.ClassName),
+            },
+
+            // Au centième : la charge bouge à chaque trame, et l'écran n'en montre pas davantage.
+            Faces: vehicle.Shields is { } shields
+                ? ShieldFaces.From(shields.Faces.Select(f => MathF.Round(f, 2)).ToArray())
+                : null,
+            Alerts: vehicle.Annunciators is { } lamps
+                ? new ShipAlerts(
+                    Lit(lamps.Pwr), Lit(lamps.Wpn), Lit(lamps.Thr), Lit(lamps.Shld),
+                    Lit(lamps.Cool), Lit(lamps.Qdrv), Lit(lamps.Radr), Lit(lamps.Misl))
+                : default);
     }
+
+    /// <summary>
+    /// Clignotant ou fixe, un voyant dit la même gravité. « Éteint » n'est pas une alerte : c'est un
+    /// système que le pilote a coupé, et sa case le montre déjà.
+    /// </summary>
+    private static ShipAlert Lit(VehicleAnnunciator.Types.AnnunciatorState state) => state switch
+    {
+        VehicleAnnunciator.Types.AnnunciatorState.MinorFlashing
+            or VehicleAnnunciator.Types.AnnunciatorState.MinorOn => ShipAlert.Minor,
+        VehicleAnnunciator.Types.AnnunciatorState.MajorFlashing
+            or VehicleAnnunciator.Types.AnnunciatorState.MajorOn => ShipAlert.Major,
+        _ => ShipAlert.None,
+    };
 
     /// <summary>
     /// Où est le joueur, en une seule ligne. Une ligne plutôt qu'une liste : deux instantanés se

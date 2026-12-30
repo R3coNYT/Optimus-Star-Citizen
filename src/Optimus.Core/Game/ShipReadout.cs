@@ -38,6 +38,16 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
             return readouts;
         }
 
+        // Ce qui va mal d'abord : c'est la seule case qu'on lit en plein combat.
+        Alert("Ship.Missile", ship.Alerts.Missile, "Ship.Incoming", "Ship.Incoming");
+        Alert("Ship.Power", ship.Alerts.Power);
+        Alert("Ship.Weapons", ship.Alerts.Weapons);
+        Alert("Ship.Thrusters", ship.Alerts.Thrusters);
+        Alert("Ship.Shields", ship.Alerts.Shields);
+        Alert("Ship.Cooling", ship.Alerts.Cooling);
+        Alert("Ship.Quantum", ship.Alerts.Quantum);
+        Alert("Ship.Radar", ship.Alerts.Radar);
+
         Level("Ship.Health", ship.Health);
         Level("Ship.ShieldLevel", ship.ShieldLevel);
 
@@ -68,6 +78,17 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
         void Show(string label, string value, ReadoutTone tone) =>
             readouts.Add(new ShipReadout(label, value, null, tone));
 
+        void Alert(string label, ShipAlert alert, string minor = "Ship.AlertMinor", string major = "Ship.AlertMajor")
+        {
+            if (alert != ShipAlert.None)
+            {
+                Show(
+                    label,
+                    alert == ShipAlert.Major ? major : minor,
+                    alert == ShipAlert.Major ? ReadoutTone.Critical : ReadoutTone.Attention);
+            }
+        }
+
         void Switch(string label, bool? state, string on = "Ship.On", string off = "Ship.Off")
         {
             if (state is bool known)
@@ -92,15 +113,18 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
         {
             if (ToPercent(ratio) is int percent)
             {
-                readouts.Add(new ShipReadout(label, null, percent, percent switch
-                {
-                    >= 60 => ReadoutTone.Nominal,
-                    >= 30 => ReadoutTone.Attention,
-                    _ => ReadoutTone.Critical,
-                }));
+                readouts.Add(new ShipReadout(label, null, percent, ToneOf(percent)));
             }
         }
     }
+
+    /// <summary>La couleur d'une jauge, la même dans les cases et sur la silhouette.</summary>
+    public static ReadoutTone ToneOf(int percent) => percent switch
+    {
+        >= 60 => ReadoutTone.Nominal,
+        >= 30 => ReadoutTone.Attention,
+        _ => ReadoutTone.Critical,
+    };
 
     /// <summary>Un taux en pourcentage entier. Zéro veut dire zéro : un reste s'affiche « 1 ».</summary>
     public static int? ToPercent(float? ratio) => ratio switch

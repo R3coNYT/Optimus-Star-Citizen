@@ -45,6 +45,9 @@ public enum ShipMasterMode
 /// <param name="Location">Où est le joueur, du système au lieu précis, tel que le jeu le nomme. Connu même à pied.</param>
 /// <param name="QuantumDestination">Où mène le saut en cours, ou <c>null</c>.</param>
 /// <param name="QuantumEta">Secondes avant l'arrivée du saut, ou <c>null</c>.</param>
+/// <param name="Shape">La silhouette qui le représente.</param>
+/// <param name="Faces">Les boucliers face par face, ou <c>null</c> s'il n'en a pas.</param>
+/// <param name="Alerts">Les voyants de panne allumés.</param>
 public sealed record ShipSnapshot(
     string VehicleName = "",
     bool InGame = false,
@@ -69,7 +72,10 @@ public sealed record ShipSnapshot(
     bool QuantumActive = false,
     string? Location = null,
     string? QuantumDestination = null,
-    int? QuantumEta = null)
+    int? QuantumEta = null,
+    ShipShape Shape = ShipShape.Multirole,
+    ShieldFaces? Faces = null,
+    ShipAlerts Alerts = default)
 {
     /// <summary>Rien d'observé. Ce que vaut la télémétrie éteinte, ou coupée.</summary>
     public static ShipSnapshot Nothing { get; } = new();

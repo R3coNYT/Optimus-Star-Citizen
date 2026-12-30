@@ -24,6 +24,9 @@ public sealed class ShipViewModel(TelemetryLink link) : ObservableObject
 
     public bool IsVisible => link.Phase != TelemetryPhase.Off;
 
+    /// <summary>Ce que dessine la silhouette ; <c>null</c> à pied, où il n'y a rien à dessiner.</summary>
+    public ShipSnapshot? Figure { get; private set; }
+
     /// <summary>
     /// Relit le vaisseau. À appeler sur le fil de l'interface.
     ///
@@ -34,7 +37,15 @@ public sealed class ShipViewModel(TelemetryLink link) : ObservableObject
     {
         Raise(nameof(IsVisible));
 
-        IReadOnlyList<ShipReadout> fresh = ShipReadout.From(link.Snapshot);
+        ShipSnapshot ship = link.Snapshot;
+
+        if ((ship.InVehicle ? ship : null) != Figure)
+        {
+            Figure = ship.InVehicle ? ship : null;
+            Raise(nameof(Figure));
+        }
+
+        IReadOnlyList<ShipReadout> fresh = ShipReadout.From(ship);
         string language = Localization.Localizer.Current;
 
         if (language == _language && fresh.SequenceEqual(_shown))

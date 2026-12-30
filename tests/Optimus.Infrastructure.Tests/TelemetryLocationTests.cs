@@ -66,4 +66,47 @@ public sealed class TelemetryLocationTests
 
         Assert.Equal((null, null), (read.QuantumDestination, read.QuantumEta));
     }
+
+    [Fact]
+    public void Le_vaisseau_dit_sa_forme_ses_faces_et_ses_pannes()
+    {
+        VehicleShields shields = new();
+        shields.Faces.AddRange([1f, 0.504f, 0.25f, 0f]);
+
+        TelemetryStreamResponse frame = Frame(GameState.InGame);
+        frame.Vehicle = new()
+        {
+            State = new()
+            {
+                ClassName = "AEGS_Gladius",
+                Type = VehicleType.Spaceship,
+                Shields = shields,
+                Annunciators = new()
+                {
+                    Pwr = VehicleAnnunciator.Types.AnnunciatorState.Off,
+                    Wpn = VehicleAnnunciator.Types.AnnunciatorState.MinorFlashing,
+                    Thr = VehicleAnnunciator.Types.AnnunciatorState.MajorOn,
+                    Misl = VehicleAnnunciator.Types.AnnunciatorState.MajorFlashing,
+                    Radr = VehicleAnnunciator.Types.AnnunciatorState.Nominal,
+                },
+            },
+        };
+
+        ShipSnapshot read = TelemetryMapping.Read(frame);
+
+        Assert.Equal(ShipShape.Fighter, read.Shape);
+        Assert.Equal(new ShieldFaces(4, 1f, 0.5f, 0.25f, 0f), read.Faces);
+        Assert.Equal(
+            new ShipAlerts(Weapons: ShipAlert.Minor, Thrusters: ShipAlert.Major, Missile: ShipAlert.Major),
+            read.Alerts);
+
+        // Deux trames identiques restent égales, faces comprises.
+        Assert.Equal(read, TelemetryMapping.Read(frame.Clone()));
+
+        frame.Vehicle.State.Type = VehicleType.Ground;
+        frame.Vehicle.State.Shields = null;
+        read = TelemetryMapping.Read(frame);
+
+        Assert.Equal((ShipShape.Ground, null), (read.Shape, read.Faces));
+    }
 }

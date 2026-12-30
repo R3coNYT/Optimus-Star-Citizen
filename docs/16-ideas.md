@@ -12,7 +12,6 @@ the suggested one.
 | 4 | **A page for tablets** | Optimus must open up to the home network, with secure pairing |
 | 5 | **Mining by voice.** Say the scan number, hear the mineral | The mineral data must first be extracted from the game |
 | 6 | **Shop by voice.** “Where can I buy a P4-AR?” | The Shop tab exists; this is a spoken question on top of it |
-| 7 | **Ship silhouette** with its shields and hull state | Drawn by us: the game's 3D models belong to CIG and stay out of this repository |
 
 ## Limits that apply to all of them
 

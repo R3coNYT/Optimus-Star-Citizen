@@ -158,6 +158,9 @@
           <ContentControl Grid.Row="0" Style="{StaticResource Card}" Padding="14,10"
                           DataContext="{Binding Ship}"
                           Visibility="{Binding IsVisible, Converter={StaticResource BoolToVisible}}">
+            <DockPanel>
+            <views:ShipFigureView DockPanel.Dock="Left" Ship="{Binding Figure}" Width="220" Height="176"
+                                  Margin="0,0,14,0" />
             <StackPanel>
               <DockPanel>
                 <TextBlock Text="{DynamicResource Ship.VAISSEAU}" Style="{StaticResource Label}"
@@ -165,7 +168,7 @@
                 <TextBlock FontSize="11" TextWrapping="Wrap" TextAlignment="Right"
                            Foreground="{StaticResource TextMuted}"
                            Text="{Binding DataContext.Settings.TelemetryState,
-                                  RelativeSource={RelativeSource AncestorType=TabItem}}" />
+                                  RelativeSource={RelativeSource AncestorType=TabControl}}" />
               </DockPanel>
 
               <ItemsControl ItemsSource="{Binding Indicators}" Focusable="False">
@@ -208,6 +211,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
+            </DockPanel>
           </ContentControl>
 
           <ContentControl Grid.Row="1" Style="{StaticResource Card}"

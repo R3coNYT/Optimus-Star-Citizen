@@ -72,6 +72,17 @@
 Every pill is **clickable** and leads to the matching settings screen. A yellow “SIMULATION
 ACTIVE” banner crosses the screen while simulation mode is on — impossible to forget.
 
+**The ship, when telemetry is on.** A top-down figure, nose up, sits beside the readings: shields face
+by face (one bubble, two halves or four quadrants, as the game reports them), hull colour, engines,
+weapons, lights, landing gear, open doors. Lit warning lamps and an incoming missile come first in
+the readings.
+
+- **One colour for the whole hull**, because the game gives one figure for it. Which wing is damaged is
+  not reported, so it is not drawn.
+- **Six families, not two hundred models**: fighter, multirole, hauler, large, ground, bike. All drawn
+  for Optimus; the game's models belong to CIG. An unknown ship gets the multirole figure.
+- Too narrow a window hides the figure, never the readings. Telemetry off, nothing of this exists.
+
 ### 2. COMMANDS — *the catalogue (a direct answer to `commandes.php`)*
 
 ```

@@ -424,6 +424,13 @@
   <sys:String x:Key="Ship.Locks">Locks</sys:String>
   <sys:String x:Key="Ship.Gear">Landing gear</sys:String>
   <sys:String x:Key="Ship.Vtol">VTOL</sys:String>
+  <sys:String x:Key="Ship.Missile">Missile</sys:String>
+  <sys:String x:Key="Ship.Incoming">Incoming!</sys:String>
+  <sys:String x:Key="Ship.Thrusters">Thrusters</sys:String>
+  <sys:String x:Key="Ship.Cooling">Cooling</sys:String>
+  <sys:String x:Key="Ship.Radar">Radar</sys:String>
+  <sys:String x:Key="Ship.AlertMinor">Warning</sys:String>
+  <sys:String x:Key="Ship.AlertMajor">Major warning</sys:String>
   <sys:String x:Key="Ship.On">On</sys:String>
   <sys:String x:Key="Ship.Off">Off</sys:String>
   <sys:String x:Key="Ship.Open">Open</sys:String>

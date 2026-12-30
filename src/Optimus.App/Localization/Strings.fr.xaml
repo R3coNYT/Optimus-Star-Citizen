@@ -420,6 +420,13 @@
   <sys:String x:Key="Ship.Locks">Verrous</sys:String>
   <sys:String x:Key="Ship.Gear">Train</sys:String>
   <sys:String x:Key="Ship.Vtol">VTOL</sys:String>
+  <sys:String x:Key="Ship.Missile">Missile</sys:String>
+  <sys:String x:Key="Ship.Incoming">En approche !</sys:String>
+  <sys:String x:Key="Ship.Thrusters">Propulseurs</sys:String>
+  <sys:String x:Key="Ship.Cooling">Refroidissement</sys:String>
+  <sys:String x:Key="Ship.Radar">Radar</sys:String>
+  <sys:String x:Key="Ship.AlertMinor">Alerte</sys:String>
+  <sys:String x:Key="Ship.AlertMajor">Alerte grave</sys:String>
   <sys:String x:Key="Ship.On">Marche</sys:String>
   <sys:String x:Key="Ship.Off">Arrêt</sys:String>
   <sys:String x:Key="Ship.Open">Ouvertes</sys:String>
