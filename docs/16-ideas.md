@@ -6,7 +6,6 @@ the suggested one.
 
 | # | Idea | What it takes |
 |---|---|---|
-| 2 | **Spoken questions.** “How much fuel?”, “When do we arrive?”, “Where are we?”, “What is my contract?” | Neither tool does it. The game already sends the data |
 | 3 | **More readings in the Cockpit and on the Stream Deck.** Fuel, jump time left, health, oxygen | Extends the ship panel and the “Ship status” key |
 | 4 | **A page for tablets** | Optimus must open up to the home network, with secure pairing |
 | 5 | **Mining by voice.** Say the scan number, hear the mineral | The mineral data must first be extracted from the game |

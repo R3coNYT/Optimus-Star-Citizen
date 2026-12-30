@@ -51,6 +51,7 @@ public enum ShipMasterMode
 /// <param name="HydrogenFuel">Le réservoir d'hydrogène, entre 0 et 1.</param>
 /// <param name="QuantumFuel">Le réservoir quantum, ou <c>null</c> si le vaisseau n'en a pas.</param>
 /// <param name="Oxygen">L'oxygène dans le sang du pilote, entre 0 et 1. Connu même à pied.</param>
+/// <param name="Contract">Le contrat suivi, ou <c>null</c> s'il n'y en a pas. Connu même à pied.</param>
 public sealed record ShipSnapshot(
     string VehicleName = "",
     bool InGame = false,
@@ -81,7 +82,8 @@ public sealed record ShipSnapshot(
     ShipAlerts Alerts = default,
     float? HydrogenFuel = null,
     float? QuantumFuel = null,
-    float? Oxygen = null)
+    float? Oxygen = null,
+    TrackedContract? Contract = null)
 {
     /// <summary>Rien d'observé. Ce que vaut la télémétrie éteinte, ou coupée.</summary>
     public static ShipSnapshot Nothing { get; } = new();

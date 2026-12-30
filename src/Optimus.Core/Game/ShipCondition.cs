@@ -38,4 +38,9 @@ public readonly record struct ShipAlerts(
     ShipAlert Cooling = ShipAlert.None,
     ShipAlert Quantum = ShipAlert.None,
     ShipAlert Radar = ShipAlert.None,
-    ShipAlert Missile = ShipAlert.None);
+    ShipAlert Missile = ShipAlert.None)
+{
+    /// <summary>Combien de voyants sont allumés.</summary>
+    public int Count => new[] { Power, Weapons, Thrusters, Shields, Cooling, Quantum, Radar, Missile }
+        .Count(a => a != ShipAlert.None);
+}

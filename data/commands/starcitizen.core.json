@@ -634,6 +634,42 @@
       "cooldown_ms": 1000
     },
     {
+      "id": "ship.ask.fuel",
+      "kind": "query",
+      "name": "Demander le carburant",
+      "category": "ship",
+      "voice_phrases": ["combien de carburant", "il reste combien de carburant", "combien il reste de carburant", "niveau de carburant", "carburant restant"],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
+      "id": "ship.ask.arrival",
+      "kind": "query",
+      "name": "Demander l'heure d'arrivée",
+      "category": "ship",
+      "voice_phrases": ["quand est-ce qu'on arrive", "on arrive quand", "dans combien de temps on arrive", "temps d'arrivée", "on arrive bientôt"],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
+      "id": "ship.ask.location",
+      "kind": "query",
+      "name": "Demander où l'on est",
+      "category": "ship",
+      "voice_phrases": ["où sommes-nous", "où est-ce qu'on est", "on est où", "où suis-je", "donne-moi notre position"],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
+      "id": "ship.ask.contract",
+      "kind": "query",
+      "name": "Demander le contrat suivi",
+      "category": "ship",
+      "voice_phrases": ["quel est mon contrat", "c'est quoi mon contrat", "rappelle-moi le contrat", "quel est mon objectif", "détail du contrat"],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
       "id": "system.simulation.toggle",
       "kind": "query",
       "name": "Basculer le mode simulation",

@@ -22,11 +22,12 @@ internal static class TelemetryMapping
     /// Rend l'instantané correspondant, ou <see cref="ShipSnapshot.Nothing"/> si le joueur n'est
     /// pas en jeu — au menu, en chargement, ou à pied.
     /// </summary>
-    public static ShipSnapshot Read(TelemetryStreamResponse frame)
+    public static ShipSnapshot Read(TelemetryStreamResponse frame, ContractMemory? contracts = null)
     {
         ArgumentNullException.ThrowIfNull(frame);
 
         bool inGame = frame.Game?.State == GameState.InGame;
+        TrackedContract? contract = contracts?.Read(frame.Actor?.State?.TrackedContract);
 
         // A pied, la trame n'a pas de vehicule : il n'y a rien a observer, et le dire est plus
         // honnete que de rendre un vaisseau dont tous les champs seraient faux.
@@ -37,6 +38,7 @@ internal static class TelemetryMapping
                 InGame = inGame,
                 Location = inGame ? Where(frame) : null,
                 Oxygen = inGame ? Breath(frame) : null,
+                Contract = inGame ? contract : null,
             };
         }
 
@@ -91,7 +93,8 @@ internal static class TelemetryMapping
             QuantumFuel: vehicle.Flight?.Instruments is { HasQuantumFuel: true } tank
                 ? MathF.Round(tank.QuantumFuel, 2)
                 : null,
-            Oxygen: Breath(frame));
+            Oxygen: Breath(frame),
+            Contract: contract);
     }
 
     /// <summary>L'oxygène dans le sang du pilote. Une jauge sans maximum ne dit rien.</summary>

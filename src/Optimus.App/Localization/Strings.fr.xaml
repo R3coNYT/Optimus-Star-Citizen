@@ -282,7 +282,7 @@
   <sys:String x:Key="Settings.AlertHydrogen">Hydrogène à 20 %</sys:String>
   <sys:String x:Key="Settings.AlertQuantum">Carburant quantum à 20 %</sys:String>
   <sys:String x:Key="Settings.TelemetryHowTo">Dans le jeu : Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. La phrase de passe s'affiche juste en dessous. Elle est chiffrée au compte Windows courant, jamais écrite dans vos profils.</sys:String>
-  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus demande son état au jeu au lieu de le supposer : feux, portes, alimentation, boucliers, carburant, mode principal, ainsi que votre position et votre oxygène. « Éteins les lumières » sait alors si elles sont allumées, même si vous les avez commutées au clavier. Ne lit rien d'autre, n'envoie rien, et ne sort pas de cette machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus demande son état au jeu au lieu de le supposer : feux, portes, alimentation, boucliers, carburant, mode principal, ainsi que votre position, votre oxygène et votre contrat suivi. « Éteins les lumières » sait alors si elles sont allumées, même si vous les avez commutées au clavier. Ne lit rien d'autre, n'envoie rien, et ne sort pas de cette machine.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffExplanation">Éteinte. Optimus suppose l'état des bascules d'après celles qu'il a lui-même commutées — exactement comme il l'a toujours fait. Rien à installer, rien à configurer dans le jeu. À activer pour troquer ces suppositions contre des mesures.</sys:String>
   <sys:String x:Key="Settings.TelemetryOff">Éteinte.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffPendingSave">Éteinte. Enregistrez pour la démarrer.</sys:String>

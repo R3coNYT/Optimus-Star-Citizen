@@ -95,6 +95,15 @@ incoming missile, shields at zero, hull below 30%, oxygen below 50%, hydrogen at
   navigation are not a loss.
 - A missile cuts off whatever Optimus is saying. An alert that waited more than eight seconds is dropped.
 
+**Spoken questions, when telemetry is on.** “How much fuel?”, “When do we arrive?”, “Where are we?”,
+“What is my contract?”, and the system report, which now gives measured figures. They are ordinary
+commands that press nothing, so they also work from the local API.
+
+- **What the game does not say, Optimus says it does not know.** Telemetry off, it says so; the system
+  report alone keeps its written replies, as before.
+- **Its own voice is not an order.** Place and contract names come from the game, so nobody chooses the
+  words. Heard back through the microphone within two seconds, they are ignored.
+
 ### 2. COMMANDS — *the catalogue (a direct answer to `commandes.php`)*
 
 ```

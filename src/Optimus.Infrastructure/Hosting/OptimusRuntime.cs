@@ -61,6 +61,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
     private readonly ShipWatch _watch = new();
     private readonly AlertAnnouncer _announcer;
+    private readonly EchoGuard _echo = new();
 
     private CommandDefinition? _pending;
     private string? _pendingUtterance;
@@ -730,6 +731,12 @@ public sealed class OptimusRuntime : IAsyncDisposable
         {
             recognition = await TranscribeAsync(recognition).ConfigureAwait(false);
 
+            if (_echo.IsEcho(recognition.Text, DateTimeOffset.UtcNow))
+            {
+                DiagnosticLog.Debug("own voice ignored", $"“{recognition.Text}”");
+                return;
+            }
+
             await DispatchAsync(recognition).ConfigureAwait(false);
         }
         finally
@@ -1000,7 +1007,19 @@ public sealed class OptimusRuntime : IAsyncDisposable
         string? said = null;
         IReadOnlyList<BehaviorTrigger> applied = [];
 
-        if (request is not null)
+        // Une question a sa réponse dans les mesures du jeu, pas dans les répliques écrites d'avance.
+        string? answer = result is { Status: ExecutionStatus.Answered, Command: CommandDefinition asked }
+            ? ShipAnswers.To(
+                asked.Id, Telemetry.Snapshot, (User.Telemetry ?? TelemetrySettings.Disabled).Enabled,
+                Telemetry.IsLive, DateTimeOffset.UtcNow, Copilot.Language)
+            : null;
+
+        if (answer is not null)
+        {
+            said = answer;
+            await SpeakMeasuredAsync(answer).ConfigureAwait(false);
+        }
+        else if (request is not null)
         {
             EffectiveBehavior behavior = BehaviorEngine.Resolve(
                 Copilot.Personality.Rules, State.Snapshot(), request.Event);
@@ -1126,7 +1145,22 @@ public sealed class OptimusRuntime : IAsyncDisposable
         DiagnosticLog.Info($"alert · {call.Alarm}", text);
         Report(new SessionActivity(null, null, text, []));
 
-        await SpeakAsync(text).ConfigureAwait(false);
+        await SpeakMeasuredAsync(text).ConfigureAwait(false);
+    }
+
+    /// <summary>Prononce un texte tiré du jeu, sans que le micro puisse le reprendre pour un ordre.</summary>
+    private async Task SpeakMeasuredAsync(string text)
+    {
+        _echo.Speaking(text);
+
+        try
+        {
+            await SpeakAsync(text).ConfigureAwait(false);
+        }
+        finally
+        {
+            _echo.Finished(DateTimeOffset.UtcNow);
+        }
     }
 
     /// <summary>Prononce un texte libre, sans passer par le catalogue de répliques.</summary>

@@ -130,4 +130,42 @@ public sealed class TelemetryLocationTests
         flying = TelemetryMapping.Read(frame);
         Assert.Equal((null, 0.25f), (flying.Oxygen, flying.QuantumFuel));
     }
+
+    /// <summary>Le jeu n'envoie le détail d'un contrat qu'une fois. Il faut s'en souvenir.</summary>
+    [Fact]
+    public void Le_contrat_suivi_se_retient_d_une_trame_a_l_autre()
+    {
+        ContractMemory memory = new();
+        TelemetryStreamResponse frame = Frame(GameState.InGame, "Stanton");
+        Assert.Null(TelemetryMapping.Read(frame, memory).Contract);
+
+        ActorContract tracked = new() { Revision = 4 };
+        frame.Actor.State.TrackedContract = tracked;
+        Assert.Equal(new TrackedContract(), TelemetryMapping.Read(frame, memory).Contract);
+
+        tracked.Details = new()
+        {
+            Title = "Livraison",
+            CurrentObjective = new() { Text = "Deliver 3/5 boxes" },
+            ObjectivesCompleted = 1,
+            ObjectivesTotal = 4,
+            EndsAtUnixMs = 1_800_000_000_000,
+        };
+        TrackedContract expected = new(
+            "Livraison", "Deliver 3/5 boxes", 1, 4, DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000));
+        Assert.Equal(expected, TelemetryMapping.Read(frame, memory).Contract);
+
+        tracked.Details = null;
+        Assert.Equal(expected, TelemetryMapping.Read(frame, memory).Contract);
+
+        // En vaisseau aussi.
+        frame.Vehicle = new() { State = new() };
+        Assert.Equal(expected, TelemetryMapping.Read(frame, memory).Contract);
+
+        // Abandonné, il ne doit pas resservir de titre au contrat suivant.
+        frame.Actor.State.TrackedContract = null;
+        Assert.Null(TelemetryMapping.Read(frame, memory).Contract);
+        frame.Actor.State.TrackedContract = new() { Revision = 5 };
+        Assert.Equal(new TrackedContract(), TelemetryMapping.Read(frame, memory).Contract);
+    }
 }

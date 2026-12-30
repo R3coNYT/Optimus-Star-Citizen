@@ -1327,6 +1327,63 @@
       "cooldown_ms": 1000
     },
     {
+      "id": "ship.ask.fuel",
+      "kind": "query",
+      "name": "Ask about the fuel",
+      "category": "ship",
+      "voice_phrases": [
+        "how much fuel",
+        "how much fuel is left",
+        "how much fuel do we have",
+        "fuel level",
+        "fuel check"
+      ],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
+      "id": "ship.ask.arrival",
+      "kind": "query",
+      "name": "Ask when we arrive",
+      "category": "ship",
+      "voice_phrases": [
+        "when do we arrive",
+        "how long until we arrive",
+        "time to arrival",
+        "are we there yet"
+      ],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
+      "id": "ship.ask.location",
+      "kind": "query",
+      "name": "Ask where we are",
+      "category": "ship",
+      "voice_phrases": [
+        "where are we",
+        "where am i",
+        "what is our position",
+        "current location"
+      ],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
+      "id": "ship.ask.contract",
+      "kind": "query",
+      "name": "Ask about the contract",
+      "category": "ship",
+      "voice_phrases": [
+        "what is my contract",
+        "remind me of the contract",
+        "what is my objective",
+        "current contract"
+      ],
+      "actions": [],
+      "cooldown_ms": 1000
+    },
+    {
       "id": "system.simulation.toggle",
       "kind": "query",
       "name": "Toggle simulation mode",

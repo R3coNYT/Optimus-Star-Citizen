@@ -252,6 +252,7 @@ public sealed class TelemetryLink : IAsyncDisposable
     private async Task FollowAsync(StarCitizenTelemetry telemetry, CancellationToken stopping)
     {
         bool announced = false;
+        ContractMemory contracts = new();
 
         await foreach (Sc.Game.Telemetry.V1.TelemetryStreamResponse frame
             in telemetry.StreamAsync(stopping).ConfigureAwait(false))
@@ -265,7 +266,7 @@ public sealed class TelemetryLink : IAsyncDisposable
                     $"127.0.0.1:{telemetry.Port} · the ship now reports its own state");
             }
 
-            Receive(TelemetryMapping.Read(frame));
+            Receive(TelemetryMapping.Read(frame, contracts));
         }
 
         // Le flux s'est tari : jeu ferme, telemetrie decochee, ou phrase de passe regeneree. On

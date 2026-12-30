@@ -188,6 +188,18 @@ T = {
  'system.status': ('System report',
    ['system report', 'systems status', 'give me a report', 'status'], [], []),
 
+ 'ship.ask.fuel': ('Ask about the fuel',
+   ['how much fuel', 'how much fuel is left', 'how much fuel do we have', 'fuel level', 'fuel check'], [], []),
+
+ 'ship.ask.arrival': ('Ask when we arrive',
+   ['when do we arrive', 'how long until we arrive', 'time to arrival', 'are we there yet'], [], []),
+
+ 'ship.ask.location': ('Ask where we are',
+   ['where are we', 'where am i', 'what is our position', 'current location'], [], []),
+
+ 'ship.ask.contract': ('Ask about the contract',
+   ['what is my contract', 'remind me of the contract', 'what is my objective', 'current contract'], [], []),
+
  'system.simulation.toggle': ('Toggle simulation mode', ['simulation mode'],
    ['simulation on'], ['simulation off', 'turn off simulation']),
 
