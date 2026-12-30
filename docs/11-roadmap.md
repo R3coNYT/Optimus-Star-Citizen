@@ -42,7 +42,7 @@ overlay · telemetry · store · `.optcopilot` packs · advanced analytics · la
 - [ ] Works with the **network adapter disabled**, after the model's initial download.
 - [ ] FPS impact measured at **≤ 2%** over a 30-minute session.
 - [ ] No key constant outside the `Input` layer (the architecture test is green).
-- [ ] The kill switch cuts a running sequence **and releases every key** (tested).
+- [x] The kill switch cuts a running sequence **and releases every key** (tested).
 - [ ] An 8-hour session with no memory leak and no latency drift.
 - [ ] Clean install, update and uninstall on a fresh VM.
 - [ ] The first-run wizard completed in under 3 minutes by an uninitiated tester.

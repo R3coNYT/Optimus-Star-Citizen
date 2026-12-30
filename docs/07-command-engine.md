@@ -193,6 +193,7 @@ architecture test verifies that no `*.Ai.*` project references `*.Input.*`.
 |---|---|
 | No key is left held down | `try/finally`: every key or button pressed without a matching release is released on the way out, including on exception, cancellation or kill switch |
 | Immediate cancellation | A `CancellationToken` propagated to every step; the kill switch means `Cancel()` + a global release |
+| One command at a time | `CommandGate`: voice, screen, tablet and Stream Deck share one turn. The next command waits, then checks the situation again before sending anything |
 | No overlap | One sequence at a time per profile; a new command either cancels or queues depending on `sequence_policy` |
 | Realistic delays | `hold` defaults to 45 ms (a game often ignores anything under 16 ms); optional ±10 ms jitter |
 | Focus lost mid-run | The sequence is interrupted and the result marked `aborted_focus_lost` |

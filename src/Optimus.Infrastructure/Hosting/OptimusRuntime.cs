@@ -53,6 +53,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
     private static readonly TimeSpan ProposalLifetime = TimeSpan.FromSeconds(12);
 
     private readonly SemaphoreSlim _processing = new(1, 1);
+    private readonly CommandGate _gate = new();
     private string _overlayPath;
 
     private ILanguageModel? _model;
@@ -412,6 +413,12 @@ public sealed class OptimusRuntime : IAsyncDisposable
         }
 
         KillSwitch = engaged;
+
+        if (engaged)
+        {
+            _gate.Interrupt();
+        }
+
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -691,17 +698,26 @@ public sealed class OptimusRuntime : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        Simulation.Reset();
-        ExecutionEnvironment environment = Environment();
-
-        ExecutionResult result = await _executor
-            .ExecuteCommandAsync(command, environment, Timing(), polarity: polarity,
-                cancellationToken: cancellationToken)
+        ExecutionResult result = await InTurnAsync(
+            token => _executor.ExecuteCommandAsync(
+                command, Environment(), Timing(), polarity: polarity, cancellationToken: token),
+            cancellationToken)
             .ConfigureAwait(false);
 
         await AfterExecutionAsync(result, null, null).ConfigureAwait(false);
         return result;
     }
+
+    /// <summary>Le seul passage vers le clavier : une commande à la fois, et l'arrêt d'urgence la coupe.</summary>
+    private Task<ExecutionResult> InTurnAsync(
+        Func<CancellationToken, Task<ExecutionResult>> send, CancellationToken cancellationToken = default) =>
+        _gate.RunAsync(
+            token =>
+            {
+                Simulation.Reset();
+                return send(token);
+            },
+            cancellationToken);
 
     private void OnPushToTalk(object? sender, bool pressed)
     {
@@ -904,10 +920,9 @@ public sealed class OptimusRuntime : IAsyncDisposable
             CommandPolarity polarity = _pendingPolarity;
             ClearProposal();
 
-            Simulation.Reset();
-
-            ExecutionResult result = await _executor
-                .ExecuteCommandAsync(confirmed, Environment(), Timing(), polarity: polarity)
+            ExecutionResult result = await InTurnAsync(
+                token => _executor.ExecuteCommandAsync(
+                    confirmed, Environment(), Timing(), polarity: polarity, cancellationToken: token))
                 .ConfigureAwait(false);
 
             await AfterExecutionAsync(result, recognition, utterance).ConfigureAwait(false);
@@ -943,12 +958,10 @@ public sealed class OptimusRuntime : IAsyncDisposable
         CommandPolarity polarity,
         CancellationToken cancellationToken)
     {
-        Simulation.Reset();
-
-        ExecutionResult result = await _executor
-            .ExecuteUtteranceAsync(
-                utterance, Environment(), Copilot.WakeWord, Timing(),
-                cancellationToken: cancellationToken)
+        ExecutionResult result = await InTurnAsync(
+            token => _executor.ExecuteUtteranceAsync(
+                utterance, Environment(), Copilot.WakeWord, Timing(), cancellationToken: token),
+            cancellationToken)
             .ConfigureAwait(false);
 
         await AfterExecutionAsync(result, recognition, result.Intent?.NormalizedText).ConfigureAwait(false);

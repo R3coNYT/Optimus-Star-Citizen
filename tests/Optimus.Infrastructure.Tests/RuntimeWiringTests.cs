@@ -78,4 +78,23 @@ public sealed class RuntimeWiringTests
         Assert.Contains("catch (Exception", body, StringComparison.Ordinal);
         Assert.Contains("DiagnosticLog.Warn", body, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Toute commande passe par le verrou, et l'arrêt d'urgence le coupe.
+    ///
+    /// La voix avait sa propre protection ; la tablette, le Stream Deck et l'écran n'en avaient
+    /// aucune (2026-12-30). Un quatrième chemin ajouté sans le verrou les remélangerait.
+    /// </summary>
+    [Fact]
+    public void Aucune_commande_n_evite_le_verrou()
+    {
+        string flat = string.Concat(Source.Where(c => !char.IsWhiteSpace(c)));
+
+        int sends = flat.Split("_executor.Execute").Length - 1;
+        int gated = flat.Split("InTurnAsync(token=>_executor.Execute").Length - 1;
+
+        Assert.True(sends >= 3, $"{sends} envois trouvés : cet essai ne regarde plus au bon endroit.");
+        Assert.Equal(sends, gated);
+        Assert.Contains("KillSwitch=engaged;if(engaged){_gate.Interrupt();}", flat, StringComparison.Ordinal);
+    }
 }
