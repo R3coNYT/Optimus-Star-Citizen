@@ -279,164 +279,6 @@
         </Grid>
       </TabItem>
 
-      <!-- ============================= Commandes ============================= -->
-      <TabItem Header="{DynamicResource Commands.Commandes}">
-        <Grid Margin="0,12,0,0">
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-          </Grid.RowDefinitions>
-
-          <Grid Grid.Row="0" Margin="0,0,0,10">
-            <TextBlock Text="{Binding CatalogSummary}" Foreground="{StaticResource TextMuted}"
-                       VerticalAlignment="Center" />
-            <Button Command="{Binding TestCommandCommand}" Content="{DynamicResource Commands.TesterCommandeChoisie}"
-                    HorizontalAlignment="Right" />
-          </Grid>
-
-          <ListView Grid.Row="1" ItemsSource="{Binding Commands}"
-                    SelectedItem="{Binding SelectedCommand}"
-                    ItemContainerStyle="{StaticResource GridRow}">
-            <ListView.View>
-              <GridView>
-                <GridViewColumn Header="{DynamicResource Commands.CATEGORIE}" Width="110" DisplayMemberBinding="{Binding Category}" />
-                <GridViewColumn Header="{DynamicResource Commands.COMMANDE}" Width="210" DisplayMemberBinding="{Binding Name}" />
-                <GridViewColumn Header="{DynamicResource Commands.TOUCHE}" Width="190">
-                  <GridViewColumn.CellTemplate>
-                    <DataTemplate>
-                      <TextBlock Text="{Binding Binding}" FontFamily="Consolas">
-                        <TextBlock.Style>
-                          <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                              <DataTrigger Binding="{Binding NeedsBinding}" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Warn}" />
-                              </DataTrigger>
-                            </Style.Triggers>
-                          </Style>
-                        </TextBlock.Style>
-                      </TextBlock>
-                    </DataTemplate>
-                  </GridViewColumn.CellTemplate>
-                </GridViewColumn>
-                <GridViewColumn Header="{DynamicResource Commands.FORMULATIONS}" Width="520" DisplayMemberBinding="{Binding Phrases}" />
-              </GridView>
-            </ListView.View>
-          </ListView>
-        </Grid>
-      </TabItem>
-
-      <!-- ============================== Touches ============================== -->
-      <TabItem Header="{DynamicResource Keys.Touches}">
-        <Grid Margin="0,12,0,0">
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-
-          <ContentControl Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10">
-            <StackPanel>
-              <TextBlock Text="{DynamicResource Keys.PROFILTOUCHES}" Style="{StaticResource Label}" />
-
-              <Grid Margin="0,6,0,0">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="220" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <ComboBox Grid.Column="0" ItemsSource="{Binding Profiles}"
-                          SelectedItem="{Binding ActiveProfile}" />
-
-                <TextBox Grid.Column="1" Margin="10,0,0,0"
-                         Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="{DynamicResource Keys.NomProfilCreerDupliquer}" />
-
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
-                  <Button Command="{Binding CreateProfileCommand}" Content="{DynamicResource Keys.Creer}" />
-                  <Button Command="{Binding DuplicateProfileCommand}" Content="{DynamicResource Keys.Dupliquer}" Margin="6,0,0,0" />
-                  <Button Command="{Binding RenameProfileCommand}" Content="{DynamicResource Keys.Renommer}" Margin="6,0,0,0" />
-                  <Border Width="1" Background="{StaticResource Line}" Margin="12,2" />
-                  <Button Command="{Binding DeleteProfileCommand}" Content="{DynamicResource Keys.Supprimer}" />
-                </StackPanel>
-              </Grid>
-
-              <TextBlock Text="{Binding ProfileHint}" Style="{StaticResource Hint}" />
-            </StackPanel>
-          </ContentControl>
-
-          <Grid Grid.Row="1" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="260" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0" Text="{Binding BindingFilter, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="{DynamicResource Keys.CherchezLibelleVousDites}" />
-            <TextBlock Grid.Column="1" Text="{Binding BindingSummary}" Margin="14,0,0,0"
-                       Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
-          </Grid>
-
-          <ListView Grid.Row="2" ItemsSource="{Binding Bindings}" SelectedItem="{Binding SelectedSlot}"
-                    ItemContainerStyle="{StaticResource GridRow}">
-            <ListView.View>
-              <GridView>
-                <GridViewColumn Header="{DynamicResource Keys.ETAT}" Width="120">
-                  <GridViewColumn.CellTemplate>
-                    <DataTemplate>
-                      <TextBlock>
-                        <TextBlock.Style>
-                          <Style TargetType="TextBlock">
-                            <Setter Property="Text" Value="{DynamicResource Keys.Configurer}" />
-                            <Setter Property="Foreground" Value="{StaticResource Warn}" />
-                            <Style.Triggers>
-                              <DataTrigger Binding="{Binding IsBound}" Value="True">
-                                <Setter Property="Text" Value="{DynamicResource Keys.Liee}" />
-                                <Setter Property="Foreground" Value="{StaticResource Ok}" />
-                              </DataTrigger>
-                              <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                  <Condition Binding="{Binding IsBound}" Value="False" />
-                                  <Condition Binding="{Binding Need}"
-                                             Value="{x:Static bind:ActionNeed.Directed}" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter Property="Text" Value="{DynamicResource Keys.Facultative}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
-                              </MultiDataTrigger>
-                            </Style.Triggers>
-                          </Style>
-                        </TextBlock.Style>
-                      </TextBlock>
-                    </DataTemplate>
-                  </GridViewColumn.CellTemplate>
-                </GridViewColumn>
-                <GridViewColumn Header="{DynamicResource Commands.COMMANDE}" Width="210" DisplayMemberBinding="{Binding CommandName}" />
-                <GridViewColumn Header="{DynamicResource Commands.TOUCHE}" Width="180">
-                  <GridViewColumn.CellTemplate>
-                    <DataTemplate>
-                      <TextBlock Text="{Binding Input}" FontFamily="Consolas" />
-                    </DataTemplate>
-                  </GridViewColumn.CellTemplate>
-                </GridViewColumn>
-                <GridViewColumn Header="{DynamicResource Keys.ACTIONJEU}" Width="380" DisplayMemberBinding="{Binding ActionId}" />
-                <GridViewColumn Header="{DynamicResource Keys.ORIGINE}" Width="110" DisplayMemberBinding="{Binding Origin}" />
-              </GridView>
-            </ListView.View>
-          </ListView>
-
-          <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
-            <Button Command="{Binding AssignCommand}" Content="{DynamicResource Keys.AssignerTouche}" />
-            <Button Command="{Binding UnassignCommand}" Content="{DynamicResource Keys.Retirer}" Margin="8,0,0,0" />
-            <Border Width="1" Background="{StaticResource Line}" Margin="14,2" />
-            <Button Command="{Binding ImportLayoutCommand}" Content="{DynamicResource Keys.ImporterDepuisJeu}" />
-            <Button Command="{Binding ExportLayoutCommand}" Content="{DynamicResource Keys.ExporterVersJeu}" Margin="8,0,0,0" />
-            <TextBlock Margin="16,0,0,0" VerticalAlignment="Center" FontSize="11"
-                       Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"
-                       Text="{DynamicResource Keys.AssignerIciSuffitJeu}" />
-          </StackPanel>
-        </Grid>
-      </TabItem>
-
       <!-- ============================== Carte ============================== -->
       <TabItem Header="{DynamicResource Map.Title}" DataContext="{Binding Map}"
                IsSelected="{Binding IsOpen, Mode=OneWayToSource}">
@@ -677,6 +519,415 @@
           </Grid>
 
           <TextBlock Grid.Row="3" Text="{DynamicResource Shop.Source}" Style="{StaticResource Hint}" />
+        </Grid>
+      </TabItem>
+
+      <!-- ============================= Commandes ============================= -->
+      <TabItem Header="{DynamicResource Commands.Commandes}">
+        <Grid Margin="0,12,0,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0" Margin="0,0,0,10">
+            <TextBlock Text="{Binding CatalogSummary}" Foreground="{StaticResource TextMuted}"
+                       VerticalAlignment="Center" />
+            <Button Command="{Binding TestCommandCommand}" Content="{DynamicResource Commands.TesterCommandeChoisie}"
+                    HorizontalAlignment="Right" />
+          </Grid>
+
+          <ListView Grid.Row="1" ItemsSource="{Binding Commands}"
+                    SelectedItem="{Binding SelectedCommand}"
+                    ItemContainerStyle="{StaticResource GridRow}">
+            <ListView.View>
+              <GridView>
+                <GridViewColumn Header="{DynamicResource Commands.CATEGORIE}" Width="110" DisplayMemberBinding="{Binding Category}" />
+                <GridViewColumn Header="{DynamicResource Commands.COMMANDE}" Width="210" DisplayMemberBinding="{Binding Name}" />
+                <GridViewColumn Header="{DynamicResource Commands.TOUCHE}" Width="190">
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Binding}" FontFamily="Consolas">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding NeedsBinding}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+                <GridViewColumn Header="{DynamicResource Commands.FORMULATIONS}" Width="520" DisplayMemberBinding="{Binding Phrases}" />
+              </GridView>
+            </ListView.View>
+          </ListView>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================== Touches ============================== -->
+      <TabItem Header="{DynamicResource Keys.Touches}">
+        <Grid Margin="0,12,0,0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <ContentControl Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Keys.PROFILTOUCHES}" Style="{StaticResource Label}" />
+
+              <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="220" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox Grid.Column="0" ItemsSource="{Binding Profiles}"
+                          SelectedItem="{Binding ActiveProfile}" />
+
+                <TextBox Grid.Column="1" Margin="10,0,0,0"
+                         Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{DynamicResource Keys.NomProfilCreerDupliquer}" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="10,0,0,0">
+                  <Button Command="{Binding CreateProfileCommand}" Content="{DynamicResource Keys.Creer}" />
+                  <Button Command="{Binding DuplicateProfileCommand}" Content="{DynamicResource Keys.Dupliquer}" Margin="6,0,0,0" />
+                  <Button Command="{Binding RenameProfileCommand}" Content="{DynamicResource Keys.Renommer}" Margin="6,0,0,0" />
+                  <Border Width="1" Background="{StaticResource Line}" Margin="12,2" />
+                  <Button Command="{Binding DeleteProfileCommand}" Content="{DynamicResource Keys.Supprimer}" />
+                </StackPanel>
+              </Grid>
+
+              <TextBlock Text="{Binding ProfileHint}" Style="{StaticResource Hint}" />
+            </StackPanel>
+          </ContentControl>
+
+          <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="260" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding BindingFilter, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{DynamicResource Keys.CherchezLibelleVousDites}" />
+            <TextBlock Grid.Column="1" Text="{Binding BindingSummary}" Margin="14,0,0,0"
+                       Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+          </Grid>
+
+          <ListView Grid.Row="2" ItemsSource="{Binding Bindings}" SelectedItem="{Binding SelectedSlot}"
+                    ItemContainerStyle="{StaticResource GridRow}">
+            <ListView.View>
+              <GridView>
+                <GridViewColumn Header="{DynamicResource Keys.ETAT}" Width="120">
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <TextBlock>
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="{DynamicResource Keys.Configurer}" />
+                            <Setter Property="Foreground" Value="{StaticResource Warn}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsBound}" Value="True">
+                                <Setter Property="Text" Value="{DynamicResource Keys.Liee}" />
+                                <Setter Property="Foreground" Value="{StaticResource Ok}" />
+                              </DataTrigger>
+                              <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                  <Condition Binding="{Binding IsBound}" Value="False" />
+                                  <Condition Binding="{Binding Need}"
+                                             Value="{x:Static bind:ActionNeed.Directed}" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Text" Value="{DynamicResource Keys.Facultative}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+                              </MultiDataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+                <GridViewColumn Header="{DynamicResource Commands.COMMANDE}" Width="210" DisplayMemberBinding="{Binding CommandName}" />
+                <GridViewColumn Header="{DynamicResource Commands.TOUCHE}" Width="180">
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Input}" FontFamily="Consolas" />
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+                <GridViewColumn Header="{DynamicResource Keys.ACTIONJEU}" Width="380" DisplayMemberBinding="{Binding ActionId}" />
+                <GridViewColumn Header="{DynamicResource Keys.ORIGINE}" Width="110" DisplayMemberBinding="{Binding Origin}" />
+              </GridView>
+            </ListView.View>
+          </ListView>
+
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button Command="{Binding AssignCommand}" Content="{DynamicResource Keys.AssignerTouche}" />
+            <Button Command="{Binding UnassignCommand}" Content="{DynamicResource Keys.Retirer}" Margin="8,0,0,0" />
+            <Border Width="1" Background="{StaticResource Line}" Margin="14,2" />
+            <Button Command="{Binding ImportLayoutCommand}" Content="{DynamicResource Keys.ImporterDepuisJeu}" />
+            <Button Command="{Binding ExportLayoutCommand}" Content="{DynamicResource Keys.ExporterVersJeu}" Margin="8,0,0,0" />
+            <TextBlock Margin="16,0,0,0" VerticalAlignment="Center" FontSize="11"
+                       Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"
+                       Text="{DynamicResource Keys.AssignerIciSuffitJeu}" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================== Macros ============================== -->
+      <TabItem Header="{DynamicResource Macros.Macros}" DataContext="{Binding MacroEditor}">
+        <Grid Margin="0,12,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="290" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <!-- ============================== liste ============================== -->
+          <Grid Grid.Column="0" Margin="0,0,14,0">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ListBox Grid.Row="0" ItemsSource="{Binding Macros}" SelectedItem="{Binding Selected}"
+                     Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
+                     Foreground="{StaticResource Text}">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                  <Setter Property="Padding" Value="10,7" />
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource TextMuted}">
+                      <Run Text="{Binding Origin, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Summary, Mode=OneWay}" />
+                    </TextBlock>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
+              <Button Command="{Binding NewCommand}" Content="{DynamicResource Macros.Nouvelle}" />
+              <Button Command="{Binding DuplicateCommand}" Content="{DynamicResource Keys.Dupliquer}" Margin="6,0,0,0" />
+              <Button Command="{Binding DeleteCommand}" Content="{DynamicResource Keys.Supprimer}" Margin="6,0,0,0" />
+            </StackPanel>
+          </Grid>
+
+          <!-- ============================= éditeur ============================= -->
+          <Grid Grid.Column="1" IsEnabled="{Binding CanEdit}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ContentControl Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="120" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                  <TextBlock Text="{DynamicResource Macros.NOM}" Style="{StaticResource Label}" />
+                  <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                  <TextBlock Style="{StaticResource Hint}"
+                             Text="{DynamicResource Macros.QuOptimusPrononceQuand}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                  <TextBlock Text="{DynamicResource Macros.FORMULATIONSLIGNE}" Style="{StaticResource Label}" />
+                  <TextBox Text="{Binding Phrases, UpdateSourceTrigger=PropertyChanged}"
+                           AcceptsReturn="True" MinHeight="72" VerticalScrollBarVisibility="Auto"
+                           TextWrapping="NoWrap" />
+                  <TextBlock Style="{StaticResource Hint}"
+                             Text="{DynamicResource Macros.EcrivezAccentueesMoteurDeduit}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                  <TextBlock Text="{DynamicResource Macros.TEMPORISATION}" Style="{StaticResource Label}" />
+                  <TextBox Text="{Binding CooldownMs, UpdateSourceTrigger=PropertyChanged}" />
+                  <TextBlock Style="{StaticResource Hint}"
+                             Text="{DynamicResource Macros.MillisecondesEmpecheRelancerPendant}" />
+                </StackPanel>
+              </Grid>
+            </ContentControl>
+
+            <Grid Grid.Row="1">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+              </Grid.ColumnDefinitions>
+
+              <ListBox Grid.Column="0" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
+                       Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
+                       Foreground="{StaticResource Text}" FontFamily="Consolas">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="10,5" />
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Summary}" FontFamily="Consolas" TextWrapping="Wrap"
+                               Margin="{Binding Depth, Converter={StaticResource DepthToMargin}}">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <!-- Les valeurs par defaut sont indispensables : sans elles, la fin du
+                               declencheur rend UnsetValue, que Foreground refuse - et l'exception
+                               remonte jusqu'a la fenetre. -->
+                          <Setter Property="Foreground" Value="{StaticResource Text}" />
+                          <Setter Property="FontStyle" Value="Normal" />
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMarker}" Value="True">
+                              <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+                              <Setter Property="FontStyle" Value="Italic" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+
+              <ContentControl Grid.Column="1" Style="{StaticResource Card}" Margin="10,0,0,0"
+                      DataContext="{Binding SelectedStep}">
+                <StackPanel>
+                  <TextBlock Text="{DynamicResource Macros.ETAPECHOISIE}" Style="{StaticResource Label}" />
+
+                  <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                             Text="{DynamicResource Macros.ChoisissezEtapeSequenceModifier}">
+                    <TextBlock.Visibility>
+                      <Binding Path="." Converter="{StaticResource NullToVisible}"
+                               FallbackValue="Visible" TargetNullValue="Visible" />
+                    </TextBlock.Visibility>
+                  </TextBlock>
+
+                  <StackPanel Visibility="{Binding IsCommand, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+                    <TextBlock Text="{DynamicResource Macros.Commande}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
+                    <ComboBox ItemsSource="{Binding DataContext.Callable,
+                                            RelativeSource={RelativeSource AncestorType=TabItem}}"
+                              SelectedItem="{Binding CommandId}" />
+
+                    <TextBlock Text="{DynamicResource Macros.Sens}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
+                    <ComboBox SelectedIndex="{Binding Polarity, Converter={StaticResource PolarityToIndex}}">
+                      <ComboBoxItem Content="{DynamicResource Macros.Basculer}" />
+                      <ComboBoxItem Content="{DynamicResource Macros.Allumer}" />
+                      <ComboBoxItem Content="{DynamicResource Macros.Eteindre}" />
+                    </ComboBox>
+
+                    <CheckBox IsChecked="{Binding RequireDirected}"
+                              Content="{DynamicResource Macros.ExigerSensGaranti}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{DynamicResource Macros.RenonceLEtapePlutot}" />
+                  </StackPanel>
+
+                  <StackPanel Visibility="{Binding IsBranch, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+                    <TextBlock Text="{DynamicResource Macros.Interroge}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
+                    <ComboBox SelectedIndex="{Binding Subject, Converter={StaticResource SubjectToIndex}}">
+                      <ComboBoxItem Content="{DynamicResource Macros.CommandeToutesTouches}" />
+                      <ComboBoxItem Content="{DynamicResource Macros.SensGarantiJeu}" />
+                      <ComboBoxItem Content="{DynamicResource Macros.OptimusSimule}" />
+                      <ComboBoxItem Content="{DynamicResource Macros.ModeVol}" />
+                      <ComboBoxItem Content="{DynamicResource Macros.LEtatSupposeD}" />
+                    </ComboBox>
+                    <TextBlock Text="{Binding SubjectCaveat}" Style="{StaticResource Hint}" />
+
+                    <StackPanel Visibility="{Binding ConditionNeedsCommand, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed}">
+                      <TextBlock Text="{DynamicResource Macros.CommandeVisee}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
+                      <ComboBox ItemsSource="{Binding DataContext.Callable,
+                                              RelativeSource={RelativeSource AncestorType=TabItem}}"
+                                SelectedItem="{Binding ConditionCommandId}" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding ConditionNeedsPolarity, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed}">
+                      <TextBlock Text="{DynamicResource Macros.Sens}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
+                      <ComboBox SelectedIndex="{Binding ConditionPolarity, Converter={StaticResource PolarityToIndex}}">
+                        <ComboBoxItem Content="{DynamicResource Macros.Basculer}" IsEnabled="False" />
+                        <ComboBoxItem Content="{DynamicResource Macros.Allumer}" />
+                        <ComboBoxItem Content="{DynamicResource Macros.Eteindre}" />
+                      </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding ConditionNeedsValue, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed}">
+                      <TextBlock Text="{DynamicResource Macros.ValeurAttendue}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
+                      <ComboBox ItemsSource="{Binding ConditionValues}" SelectedItem="{Binding ConditionValue}" />
+                    </StackPanel>
+
+                    <CheckBox IsChecked="{Binding ConditionNegated}" Content="{DynamicResource Macros.InverserCondition}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{DynamicResource Macros.EtapesSuivantesIndenteesForment}" />
+                  </StackPanel>
+
+                  <StackPanel Visibility="{Binding IsLoop, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+                    <TextBlock Text="{DynamicResource Macros.NombreTours}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
+                    <TextBox Text="{Binding Times, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{DynamicResource Macros.CompteFixeEntre1}" />
+                  </StackPanel>
+
+                  <StackPanel Visibility="{Binding IsWait, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+                    <TextBlock Text="{DynamicResource Macros.AttenteMs}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
+                    <TextBox Text="{Binding WaitMs, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{DynamicResource Macros.JeuRepondDeuxTouches}" />
+                  </StackPanel>
+
+                  <StackPanel Visibility="{Binding IsSay, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
+                    <TextBlock Text="{DynamicResource Macros.CleReplique}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
+                    <TextBox Text="{Binding ResponseKey, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{DynamicResource Macros.EntreeResponsesFrJson}" />
+                  </StackPanel>
+                </StackPanel>
+              </ContentControl>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+              <Button Command="{Binding AddCommandStepCommand}" Content="{DynamicResource Macros.Commande2}" />
+              <Button Command="{Binding AddWaitStepCommand}" Content="{DynamicResource Macros.Attente}" Margin="6,0,0,0" />
+              <Button Command="{Binding AddSayStepCommand}" Content="{DynamicResource Macros.Parole}" Margin="6,0,0,0" />
+              <Button Command="{Binding AddBranchStepCommand}" Content="{DynamicResource Macros.Si}" Margin="6,0,0,0" />
+              <Button Command="{Binding AddLoopStepCommand}" Content="{DynamicResource Macros.Repeter}" Margin="6,0,0,0" />
+              <Border Width="1" Background="{StaticResource Line}" Margin="12,2" />
+              <Button Command="{Binding MoveUpCommand}" Content="{DynamicResource Macros.Monter}" />
+              <Button Command="{Binding MoveDownCommand}" Content="{DynamicResource Macros.Descendre}" Margin="6,0,0,0" />
+              <Button Command="{Binding RemoveStepCommand}" Content="{DynamicResource Keys.Retirer}" Margin="6,0,0,0" />
+            </StackPanel>
+
+            <Grid Grid.Row="3" Margin="0,10,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+
+              <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button Command="{Binding SaveCommand}" Content="{DynamicResource Settings.Enregistrer}" Padding="20,8"
+                        FontWeight="SemiBold" />
+                <Button Command="{Binding RevertCommand}" Content="{DynamicResource Macros.Annuler}" Margin="6,0,0,0" />
+                <Button Command="{Binding TestCommand}" Content="{DynamicResource Macros.EssayerSimulation}"
+                        Margin="6,0,0,0" />
+              </StackPanel>
+
+              <TextBlock Grid.Column="1" Text="{Binding Verdict}" Margin="16,0,0,0"
+                         VerticalAlignment="Center" TextWrapping="Wrap" FontSize="11"
+                         Foreground="{StaticResource Warn}" />
+            </Grid>
+          </Grid>
         </Grid>
       </TabItem>
 
@@ -1055,257 +1306,6 @@
               </TextBlock.Style>
             </TextBlock>
           </StackPanel>
-        </Grid>
-      </TabItem>
-
-      <!-- ============================== Macros ============================== -->
-      <TabItem Header="{DynamicResource Macros.Macros}" DataContext="{Binding MacroEditor}">
-        <Grid Margin="0,12,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="290" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-
-          <!-- ============================== liste ============================== -->
-          <Grid Grid.Column="0" Margin="0,0,14,0">
-            <Grid.RowDefinitions>
-              <RowDefinition Height="*" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <ListBox Grid.Row="0" ItemsSource="{Binding Macros}" SelectedItem="{Binding Selected}"
-                     Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
-                     Foreground="{StaticResource Text}">
-              <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                  <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                  <Setter Property="Padding" Value="10,7" />
-                </Style>
-              </ListBox.ItemContainerStyle>
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock FontSize="11" Foreground="{StaticResource TextMuted}">
-                      <Run Text="{Binding Origin, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Summary, Mode=OneWay}" />
-                    </TextBlock>
-                  </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,0">
-              <Button Command="{Binding NewCommand}" Content="{DynamicResource Macros.Nouvelle}" />
-              <Button Command="{Binding DuplicateCommand}" Content="{DynamicResource Keys.Dupliquer}" Margin="6,0,0,0" />
-              <Button Command="{Binding DeleteCommand}" Content="{DynamicResource Keys.Supprimer}" Margin="6,0,0,0" />
-            </StackPanel>
-          </Grid>
-
-          <!-- ============================= éditeur ============================= -->
-          <Grid Grid.Column="1" IsEnabled="{Binding CanEdit}">
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="*" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <ContentControl Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10">
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="120" />
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                  <TextBlock Text="{DynamicResource Macros.NOM}" Style="{StaticResource Label}" />
-                  <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
-                  <TextBlock Style="{StaticResource Hint}"
-                             Text="{DynamicResource Macros.QuOptimusPrononceQuand}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                  <TextBlock Text="{DynamicResource Macros.FORMULATIONSLIGNE}" Style="{StaticResource Label}" />
-                  <TextBox Text="{Binding Phrases, UpdateSourceTrigger=PropertyChanged}"
-                           AcceptsReturn="True" MinHeight="72" VerticalScrollBarVisibility="Auto"
-                           TextWrapping="NoWrap" />
-                  <TextBlock Style="{StaticResource Hint}"
-                             Text="{DynamicResource Macros.EcrivezAccentueesMoteurDeduit}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="2">
-                  <TextBlock Text="{DynamicResource Macros.TEMPORISATION}" Style="{StaticResource Label}" />
-                  <TextBox Text="{Binding CooldownMs, UpdateSourceTrigger=PropertyChanged}" />
-                  <TextBlock Style="{StaticResource Hint}"
-                             Text="{DynamicResource Macros.MillisecondesEmpecheRelancerPendant}" />
-                </StackPanel>
-              </Grid>
-            </ContentControl>
-
-            <Grid Grid.Row="1">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="300" />
-              </Grid.ColumnDefinitions>
-
-              <ListBox Grid.Column="0" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}"
-                       Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
-                       Foreground="{StaticResource Text}" FontFamily="Consolas">
-                <ListBox.ItemContainerStyle>
-                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="Padding" Value="10,5" />
-                  </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding Summary}" FontFamily="Consolas" TextWrapping="Wrap"
-                               Margin="{Binding Depth, Converter={StaticResource DepthToMargin}}">
-                      <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                          <!-- Les valeurs par defaut sont indispensables : sans elles, la fin du
-                               declencheur rend UnsetValue, que Foreground refuse - et l'exception
-                               remonte jusqu'a la fenetre. -->
-                          <Setter Property="Foreground" Value="{StaticResource Text}" />
-                          <Setter Property="FontStyle" Value="Normal" />
-                          <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsMarker}" Value="True">
-                              <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
-                              <Setter Property="FontStyle" Value="Italic" />
-                            </DataTrigger>
-                          </Style.Triggers>
-                        </Style>
-                      </TextBlock.Style>
-                    </TextBlock>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-
-              <ContentControl Grid.Column="1" Style="{StaticResource Card}" Margin="10,0,0,0"
-                      DataContext="{Binding SelectedStep}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource Macros.ETAPECHOISIE}" Style="{StaticResource Label}" />
-
-                  <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
-                             Text="{DynamicResource Macros.ChoisissezEtapeSequenceModifier}">
-                    <TextBlock.Visibility>
-                      <Binding Path="." Converter="{StaticResource NullToVisible}"
-                               FallbackValue="Visible" TargetNullValue="Visible" />
-                    </TextBlock.Visibility>
-                  </TextBlock>
-
-                  <StackPanel Visibility="{Binding IsCommand, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-                    <TextBlock Text="{DynamicResource Macros.Commande}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
-                    <ComboBox ItemsSource="{Binding DataContext.Callable,
-                                            RelativeSource={RelativeSource AncestorType=TabItem}}"
-                              SelectedItem="{Binding CommandId}" />
-
-                    <TextBlock Text="{DynamicResource Macros.Sens}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
-                    <ComboBox SelectedIndex="{Binding Polarity, Converter={StaticResource PolarityToIndex}}">
-                      <ComboBoxItem Content="{DynamicResource Macros.Basculer}" />
-                      <ComboBoxItem Content="{DynamicResource Macros.Allumer}" />
-                      <ComboBoxItem Content="{DynamicResource Macros.Eteindre}" />
-                    </ComboBox>
-
-                    <CheckBox IsChecked="{Binding RequireDirected}"
-                              Content="{DynamicResource Macros.ExigerSensGaranti}" />
-                    <TextBlock Style="{StaticResource Hint}"
-                               Text="{DynamicResource Macros.RenonceLEtapePlutot}" />
-                  </StackPanel>
-
-                  <StackPanel Visibility="{Binding IsBranch, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-                    <TextBlock Text="{DynamicResource Macros.Interroge}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
-                    <ComboBox SelectedIndex="{Binding Subject, Converter={StaticResource SubjectToIndex}}">
-                      <ComboBoxItem Content="{DynamicResource Macros.CommandeToutesTouches}" />
-                      <ComboBoxItem Content="{DynamicResource Macros.SensGarantiJeu}" />
-                      <ComboBoxItem Content="{DynamicResource Macros.OptimusSimule}" />
-                      <ComboBoxItem Content="{DynamicResource Macros.ModeVol}" />
-                      <ComboBoxItem Content="{DynamicResource Macros.LEtatSupposeD}" />
-                    </ComboBox>
-                    <TextBlock Text="{Binding SubjectCaveat}" Style="{StaticResource Hint}" />
-
-                    <StackPanel Visibility="{Binding ConditionNeedsCommand, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed}">
-                      <TextBlock Text="{DynamicResource Macros.CommandeVisee}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
-                      <ComboBox ItemsSource="{Binding DataContext.Callable,
-                                              RelativeSource={RelativeSource AncestorType=TabItem}}"
-                                SelectedItem="{Binding ConditionCommandId}" />
-                    </StackPanel>
-
-                    <StackPanel Visibility="{Binding ConditionNeedsPolarity, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed}">
-                      <TextBlock Text="{DynamicResource Macros.Sens}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
-                      <ComboBox SelectedIndex="{Binding ConditionPolarity, Converter={StaticResource PolarityToIndex}}">
-                        <ComboBoxItem Content="{DynamicResource Macros.Basculer}" IsEnabled="False" />
-                        <ComboBoxItem Content="{DynamicResource Macros.Allumer}" />
-                        <ComboBoxItem Content="{DynamicResource Macros.Eteindre}" />
-                      </ComboBox>
-                    </StackPanel>
-
-                    <StackPanel Visibility="{Binding ConditionNeedsValue, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed}">
-                      <TextBlock Text="{DynamicResource Macros.ValeurAttendue}" Style="{StaticResource Hint}" Margin="0,10,0,2" />
-                      <ComboBox ItemsSource="{Binding ConditionValues}" SelectedItem="{Binding ConditionValue}" />
-                    </StackPanel>
-
-                    <CheckBox IsChecked="{Binding ConditionNegated}" Content="{DynamicResource Macros.InverserCondition}" />
-                    <TextBlock Style="{StaticResource Hint}"
-                               Text="{DynamicResource Macros.EtapesSuivantesIndenteesForment}" />
-                  </StackPanel>
-
-                  <StackPanel Visibility="{Binding IsLoop, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-                    <TextBlock Text="{DynamicResource Macros.NombreTours}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
-                    <TextBox Text="{Binding Times, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Style="{StaticResource Hint}"
-                               Text="{DynamicResource Macros.CompteFixeEntre1}" />
-                  </StackPanel>
-
-                  <StackPanel Visibility="{Binding IsWait, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-                    <TextBlock Text="{DynamicResource Macros.AttenteMs}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
-                    <TextBox Text="{Binding WaitMs, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Style="{StaticResource Hint}"
-                               Text="{DynamicResource Macros.JeuRepondDeuxTouches}" />
-                  </StackPanel>
-
-                  <StackPanel Visibility="{Binding IsSay, Converter={StaticResource BoolToVisible}, FallbackValue=Collapsed, TargetNullValue=Collapsed}">
-                    <TextBlock Text="{DynamicResource Macros.CleReplique}" Style="{StaticResource Hint}" Margin="0,6,0,2" />
-                    <TextBox Text="{Binding ResponseKey, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Style="{StaticResource Hint}"
-                               Text="{DynamicResource Macros.EntreeResponsesFrJson}" />
-                  </StackPanel>
-                </StackPanel>
-              </ContentControl>
-            </Grid>
-
-            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
-              <Button Command="{Binding AddCommandStepCommand}" Content="{DynamicResource Macros.Commande2}" />
-              <Button Command="{Binding AddWaitStepCommand}" Content="{DynamicResource Macros.Attente}" Margin="6,0,0,0" />
-              <Button Command="{Binding AddSayStepCommand}" Content="{DynamicResource Macros.Parole}" Margin="6,0,0,0" />
-              <Button Command="{Binding AddBranchStepCommand}" Content="{DynamicResource Macros.Si}" Margin="6,0,0,0" />
-              <Button Command="{Binding AddLoopStepCommand}" Content="{DynamicResource Macros.Repeter}" Margin="6,0,0,0" />
-              <Border Width="1" Background="{StaticResource Line}" Margin="12,2" />
-              <Button Command="{Binding MoveUpCommand}" Content="{DynamicResource Macros.Monter}" />
-              <Button Command="{Binding MoveDownCommand}" Content="{DynamicResource Macros.Descendre}" Margin="6,0,0,0" />
-              <Button Command="{Binding RemoveStepCommand}" Content="{DynamicResource Keys.Retirer}" Margin="6,0,0,0" />
-            </StackPanel>
-
-            <Grid Grid.Row="3" Margin="0,10,0,0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-
-              <StackPanel Grid.Column="0" Orientation="Horizontal">
-                <Button Command="{Binding SaveCommand}" Content="{DynamicResource Settings.Enregistrer}" Padding="20,8"
-                        FontWeight="SemiBold" />
-                <Button Command="{Binding RevertCommand}" Content="{DynamicResource Macros.Annuler}" Margin="6,0,0,0" />
-                <Button Command="{Binding TestCommand}" Content="{DynamicResource Macros.EssayerSimulation}"
-                        Margin="6,0,0,0" />
-              </StackPanel>
-
-              <TextBlock Grid.Column="1" Text="{Binding Verdict}" Margin="16,0,0,0"
-                         VerticalAlignment="Center" TextWrapping="Wrap" FontSize="11"
-                         Foreground="{StaticResource Warn}" />
-            </Grid>
-          </Grid>
         </Grid>
       </TabItem>
 
