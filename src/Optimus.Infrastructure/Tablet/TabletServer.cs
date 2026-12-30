@@ -51,6 +51,7 @@ public sealed class TabletServer : IAsyncDisposable
         ["/"] = ("text/html; charset=utf-8", Embedded("tablet.html")),
         ["/tablet.css"] = ("text/css; charset=utf-8", Embedded("tablet.css")),
         ["/tablet.js"] = ("text/javascript; charset=utf-8", Embedded("tablet.js")),
+        ["/icon.png"] = ("image/png", Embedded("icon.png")),
     };
 
     private readonly ITabletHost _host;
@@ -378,7 +379,7 @@ public sealed class TabletServer : IAsyncDisposable
             $"HTTP/1.1 {(int)status} {status}\r\n"
             + "Connection: close\r\nCache-Control: no-store\r\n"
             + "X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n"
-            + "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; "
+            + "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
             + "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n"
             + (type is null ? string.Empty : $"Content-Type: {type}\r\n")
             + (length is null ? string.Empty : $"Content-Length: {length}\r\n")

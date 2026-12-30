@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Optimus.Infrastructure.Tablet;
 
 namespace Optimus.Infrastructure.Tests;
@@ -125,6 +126,23 @@ public sealed class TabletServerTests : IAsyncLifetime
         Assert.Equal(0, _host.Stops);
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("api/status")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("../../secret")).StatusCode);
+    }
+
+    /// <summary>L'icône de l'onglet, et celle de l'écran d'accueil. La page interdit tout par défaut : sans l'autorisation, le navigateur la bloque en silence.</summary>
+    [Theory]
+    [InlineData("icon")]
+    [InlineData("apple-touch-icon")]
+    public async Task La_page_porte_le_logo(string rel)
+    {
+        using HttpResponseMessage page = await _http.GetAsync("");
+        Match link = Regex.Match(await page.Content.ReadAsStringAsync(), $"<link rel=\"{rel}\"[^>]* href=\"/([^\"]+)\"");
+        Assert.True(link.Success);
+        Assert.Contains("img-src 'self';", page.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
+
+        using HttpResponseMessage logo = await _http.GetAsync(link.Groups[1].Value);
+        Assert.Equal(HttpStatusCode.OK, logo.StatusCode);
+        Assert.Equal("image/png", logo.Content.Headers.ContentType?.MediaType);
+        Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], (await logo.Content.ReadAsByteArrayAsync())[..4]);
     }
 
     [Fact]

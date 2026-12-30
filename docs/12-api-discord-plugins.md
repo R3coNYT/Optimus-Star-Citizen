@@ -123,7 +123,7 @@ tokens, and nothing but what the page needs.
 
 | Route | Paired only | Purpose |
 |---|---|---|
-| `GET /`, `/tablet.css`, `/tablet.js`, `/texts` | no | the page and its words |
+| `GET /`, `/tablet.css`, `/tablet.js`, `/icon.png`, `/texts` | no | the page, its logo and its words |
 | `POST /pair` | no | exchanges the code for a cookie |
 | `GET /buttons`, `/favorites` | yes | commands that have a key; Shop favourites |
 | `GET /events` | yes | live state (server-sent events), only on change |

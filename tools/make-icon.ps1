@@ -159,6 +159,12 @@ foreach ($size in @(55, 83, 110, 138)) {
 
 "assistant : 55, 83, 110 et 138 pixels"
 
+# La page pour tablette : une seule image, pour l'onglet comme pour l'ecran d'accueil.
+$web = Resize $logo 192
+$web.Save((Join-Path $root '..\src\Optimus.Infrastructure\Tablet\Web\icon.png'), [Drawing.Imaging.ImageFormat]::Png)
+$web.Dispose()
+"tablette : 192 pixels"
+
 # ---------------------------------------------------------------- le Stream Deck
 #
 # Ce script produisait aussi deux PNG pour poser le logo a la main sur une touche
