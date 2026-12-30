@@ -18,7 +18,9 @@ using Optimus.Core.Game;
 using Optimus.Core.Intent;
 using Optimus.Core.Loading;
 using Optimus.Core.Localization;
+using Optimus.Core.Mining;
 using Optimus.Core.Personality;
+using Optimus.Core.Shop;
 using Optimus.Infrastructure.Game;
 using Optimus.Infrastructure.Input;
 using Optimus.Infrastructure.Speech;
@@ -61,6 +63,10 @@ public sealed class OptimusRuntime : IAsyncDisposable
     private CommandExecutor _executor;
     private WindowsGrammarListener? _listener;
     private PushToTalkWatcher? _pushToTalk;
+    private EmergencyKey? _emergencyKey;
+    private readonly SemaphoreSlim _switchingEars = new(1, 1);
+    private IReadOnlyList<string> _shopNames = [];
+    private MiningCatalog? _mining;
 
     private readonly ShipWatch _watch = new();
     private readonly AlertAnnouncer _announcer;
@@ -422,6 +428,65 @@ public sealed class OptimusRuntime : IAsyncDisposable
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Le raccourci d'arrêt d'urgence en service, ou <c>null</c> tant qu'il n'est pas surveillé.</summary>
+    public string? EmergencyShortcut => _emergencyKey?.Label;
+
+    /// <summary>
+    /// Surveille le raccourci d'arrêt d'urgence, jusqu'à la fermeture d'Optimus. À rappeler quand
+    /// le pilote en choisit un autre : l'ancien ne cède la place qu'une fois le nouveau en service.
+    /// </summary>
+    public void WatchEmergencyKey()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (!EmergencyKey.TryCreate(User.KillSwitchKey, OnEmergencyKey, out EmergencyKey? key))
+        {
+            // Une faute de frappe dans le fichier ne doit pas laisser le pilote sans arret d'urgence.
+            DiagnosticLog.Warn("emergency stop shortcut unreadable, default used", User.KillSwitchKey);
+            EmergencyKey.TryCreate(UserProfile.Default.KillSwitchKey, OnEmergencyKey, out key);
+        }
+
+        EmergencyKey? previous = _emergencyKey;
+        key!.Start();
+        _emergencyKey = key;
+        previous?.Dispose();
+
+        DiagnosticLog.Info("emergency stop shortcut watched", key.Label);
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Arrête, et ne relance jamais : dans l'affolement, on appuie deux fois.</summary>
+    private void OnEmergencyKey()
+    {
+        if (KillSwitch)
+        {
+            return;
+        }
+
+        SetKillSwitch(true);
+        DiagnosticLog.Warn("emergency stop engaged from the keyboard", null);
+        _ = ConfirmStopAsync();
+    }
+
+    /// <summary>En jeu, la fenêtre d'Optimus est cachée : la voix est la seule preuve que l'appui a pris.</summary>
+    private async Task ConfirmStopAsync()
+    {
+        try
+        {
+            string text = Translate("Log.EmergencySaid");
+            Report(new SessionActivity(null, null, text, []));
+            await Speech.StopAsync().ConfigureAwait(false);
+            await SpeakMeasuredAsync(text).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            DiagnosticLog.Error("emergency stop could not be announced", exception);
+        }
+    }
+
     /// <summary>Recompose le profil après une modification des assignations.</summary>
     public void ReloadBindings()
     {
@@ -604,8 +669,69 @@ public sealed class OptimusRuntime : IAsyncDisposable
     /// <summary>Chemin du fichier d'assignations.</summary>
     public string OverlayPath => _overlayPath;
 
+    /// <summary>Quel minerai derrière un nombre du scan. Vide si le fichier manque : l'écoute s'en passe.</summary>
+    private MiningCatalog Mining
+    {
+        get
+        {
+            if (_mining is null)
+            {
+                try
+                {
+                    _mining = MiningCatalog.Load(Path.Combine(DataRoot, "data", "mining", "signatures.json"));
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                    DiagnosticLog.Warn("mining: signatures not read", e.Message);
+                    _mining = MiningCatalog.Empty;
+                }
+            }
+
+            return _mining;
+        }
+    }
+
+    private IReadOnlyList<string> SpokenShopNames() => ShopVoice.Names(Shop.Catalog, Shop.Favorites.In(Shop.Catalog));
+
+    /// <summary>
+    /// Apprend au micro les noms d'articles qu'il ne connaît pas encore : prix tout juste chargés,
+    /// favori ajouté. L'écoute ne repart que si la liste a changé.
+    /// </summary>
+    public async Task RefreshShopVoiceAsync()
+    {
+        if (!IsListening || SpokenShopNames().SequenceEqual(_shopNames))
+        {
+            return;
+        }
+
+        try
+        {
+            await StopListeningAsync().ConfigureAwait(false);
+            await StartListeningAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            DiagnosticLog.Error("shop: listening could not restart with the new names", exception);
+        }
+    }
+
     /// <summary>Démarre l'écoute du micro.</summary>
     public async Task StartListeningAsync(CancellationToken cancellationToken = default)
+    {
+        await _switchingEars.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            // Mille cinq cents noms d'articles demandent une seconde a charger : pas sur le fil de l'ecran.
+            await Task.Run(() => OpenEarsAsync(cancellationToken), cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _switchingEars.Release();
+        }
+    }
+
+    private async Task OpenEarsAsync(CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -614,13 +740,23 @@ public sealed class OptimusRuntime : IAsyncDisposable
             return;
         }
 
+        // Les prix deja sur le disque, et eux seuls : rien ne se telecharge ici.
+        await Shop.LoadCachedAsync().ConfigureAwait(false);
+        _shopNames = SpokenShopNames();
+
         VoiceInputSettings settings = User.VoiceInput;
-        VoiceGrammar grammar = VoiceGrammarBuilder.Build(Catalog, Copilot.WakeWord, settings);
+        IReadOnlyList<string> articles = OpenQuestion.Articles(Copilot.Language);
+        VoiceGrammar grammar = VoiceGrammarBuilder.Build(Catalog, Copilot.WakeWord, settings,
+        [
+            new SpokenSubjects(OpenQuestion.Buy, articles, _shopNames),
+            new SpokenSubjects(OpenQuestion.Sell, articles, _shopNames),
+            new SpokenSubjects(OpenQuestion.Mineral, [], Mining.SpokenNumbers(Copilot.Language)),
+        ]);
         GrammarSize = grammar.Count;
 
         DiagnosticLog.Info(
             "listening starting",
-            $"mode {settings.Mode} · {grammar.Count} alternatives · wake word “{Copilot.WakeWord}” · "
+            $"mode {settings.Mode} · {grammar.Count} alternatives · {_shopNames.Count} shop names · wake word “{Copilot.WakeWord}” · "
             + $"thresholds noise {settings.NoiseFloor:F2} / execution {settings.ConfidenceThreshold:F2} · "
             + $"language {Copilot.Language}");
 
@@ -660,6 +796,20 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
     /// <summary>Arrête l'écoute et libère le micro.</summary>
     public async Task StopListeningAsync()
+    {
+        await _switchingEars.WaitAsync().ConfigureAwait(false);
+
+        try
+        {
+            await CloseEarsAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            _switchingEars.Release();
+        }
+    }
+
+    private async Task CloseEarsAsync()
     {
         if (_pushToTalk is not null)
         {
@@ -865,6 +1015,12 @@ public sealed class OptimusRuntime : IAsyncDisposable
                 Report(new SessionActivity(recognition, null, null, []));
                 return;
 
+            // Une question ouverte n'appuie sur rien, et sa reponse redit ce qui a ete compris :
+            // demander d'abord « vous voulez dire… ? » ne ferait que la retarder.
+            case RecognitionOutcome.Unclear when AskedAbout(recognition.Text) is { Subject.Length: > 0 }:
+                await AcceptAsync(recognition).ConfigureAwait(false);
+                return;
+
             case RecognitionOutcome.Unclear:
                 // Interpelle sans etre compris : le signal le plus utile pour ajuster les
                 // formulations, et le seul dont on dispose avec une grammaire fermee.
@@ -958,6 +1114,17 @@ public sealed class OptimusRuntime : IAsyncDisposable
         CommandPolarity polarity,
         CancellationToken cancellationToken)
     {
+        if (AskedAbout(utterance) is (CommandDefinition question, string subject))
+        {
+            ExecutionResult asked = await InTurnAsync(
+                token => _executor.ExecuteCommandAsync(question, Environment(), Timing(), cancellationToken: token),
+                cancellationToken)
+                .ConfigureAwait(false);
+
+            await AfterExecutionAsync(asked, recognition, utterance, subject).ConfigureAwait(false);
+            return;
+        }
+
         ExecutionResult result = await InTurnAsync(
             token => _executor.ExecuteUtteranceAsync(
                 utterance, Environment(), Copilot.WakeWord, Timing(), cancellationToken: token),
@@ -967,8 +1134,30 @@ public sealed class OptimusRuntime : IAsyncDisposable
         await AfterExecutionAsync(result, recognition, result.Intent?.NormalizedText).ConfigureAwait(false);
     }
 
+    private (CommandDefinition Question, string Subject)? AskedAbout(string utterance) =>
+        OpenQuestion.Parse(Catalog, utterance, Copilot.WakeWord);
+
+    /// <summary>La réponse à une question ouverte, ou <c>null</c> si ce n'en est pas une. Tout est local.</summary>
+    private async Task<string?> LookUpAsync(string commandId, string subject)
+    {
+        if (commandId == OpenQuestion.Mineral)
+        {
+            return Mining.Answer(subject, Copilot.Language);
+        }
+
+        if (commandId is not (OpenQuestion.Buy or OpenQuestion.Sell))
+        {
+            return null;
+        }
+
+        await Shop.LoadCachedAsync().ConfigureAwait(false);
+        return ShopVoice.Answer(
+            Shop.Catalog, subject, commandId == OpenQuestion.Buy, DateTimeOffset.UtcNow, Copilot.Language);
+    }
+
+    /// <param name="subject">Ce que cherche une question ouverte : un article, un nombre.</param>
     private async Task AfterExecutionAsync(
-        ExecutionResult result, VoiceRecognition? recognition, string? utterance)
+        ExecutionResult result, VoiceRecognition? recognition, string? utterance, string subject = "")
     {
         State.Record(result);
 
@@ -1032,7 +1221,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
         // Une question a sa réponse dans les mesures du jeu, pas dans les répliques écrites d'avance.
         string? answer = result is { Status: ExecutionStatus.Answered, Command: CommandDefinition asked }
-            ? ShipAnswers.To(
+            ? await LookUpAsync(asked.Id, subject).ConfigureAwait(false) ?? ShipAnswers.To(
                 asked.Id, Telemetry.Snapshot, (User.Telemetry ?? TelemetrySettings.Disabled).Enabled,
                 Telemetry.IsLive, DateTimeOffset.UtcNow, Copilot.Language)
             : null;
@@ -1628,6 +1817,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
         }
 
         _disposed = true;
+        _emergencyKey?.Dispose();
 
         await StopListeningAsync().ConfigureAwait(false);
 
@@ -1672,5 +1862,6 @@ public sealed class OptimusRuntime : IAsyncDisposable
 
         Simulation.Dispose();
         _processing.Dispose();
+        _switchingEars.Dispose();
     }
 }

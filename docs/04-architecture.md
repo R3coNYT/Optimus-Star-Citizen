@@ -121,7 +121,7 @@ fails CI if the rule is broken.
 | `ForegroundWatcher` | Whether the game is in the foreground (the default execution condition) |
 | `ScActionMapImporter` | Parses `defaultProfile.xml` + `layout_*.xml`, produces a `BindingProfile` |
 | `IGameStateProvider` | The game-state interface. v0.1: a *declarative* implementation (mode set by voice). V2: parsing `Game.log`, OCR, or an API if one exists |
-| `HotkeyService` | Global shortcuts (PTT, kill switch, mute) through `RegisterHotKey` or a low-level hook |
+| `PushToTalkWatcher`, `EmergencyKey` | Global keys (PTT, kill switch) by asking Windows for the state of those keys only: no hook, no `RegisterHotKey` (D87) |
 
 ---
 

@@ -3,6 +3,12 @@ using Optimus.Core.Domain.Profiles;
 
 namespace Optimus.Core.Intent;
 
+/// <summary>Ce qui peut suivre une question ouverte : ses articles et ses noms.</summary>
+public sealed record SpokenSubjects(string CommandId, IReadOnlyList<string> Articles, IReadOnlyList<string> Names);
+
+/// <summary>Une question ouverte, telle que le moteur l'attend : un début, parfois un article, un nom.</summary>
+public sealed record VoiceSlot(IReadOnlyList<string> Openers, SpokenSubjects Subjects);
+
 /// <summary>Grammaire prête à être chargée dans un moteur de reconnaissance.</summary>
 /// <param name="Alternatives">Toutes les phrases que le moteur a le droit de reconnaître.</param>
 /// <param name="PhraseToCommand">Correspondance phrase → commande et sens demandé.</param>
@@ -12,6 +18,9 @@ public sealed record VoiceGrammar(
     IReadOnlyDictionary<string, GrammarTarget> PhraseToCommand,
     bool WakeWordRequired)
 {
+    /// <summary>Les questions ouvertes. Vide tant que ni prix ni minerais ne sont connus.</summary>
+    public IReadOnlyList<VoiceSlot> Slots { get; init; } = [];
+
     public int Count => Alternatives.Count;
 
     /// <summary>Commande désignée par une phrase reconnue, ou null si elle n'appartient pas à la grammaire.</summary>
@@ -21,7 +30,16 @@ public sealed record VoiceGrammar(
     public GrammarTarget? ResolveTarget(string recognizedText)
     {
         string normalized = TextNormalizer.Normalize(recognizedText);
-        return PhraseToCommand.TryGetValue(normalized, out GrammarTarget target) ? target : null;
+
+        if (PhraseToCommand.TryGetValue(normalized, out GrammarTarget target))
+        {
+            return target;
+        }
+
+        VoiceSlot? slot = Slots.FirstOrDefault(s => s.Openers.Any(
+            o => normalized.StartsWith(TextNormalizer.Normalize(o) + ' ', StringComparison.Ordinal)));
+
+        return slot is null ? null : new GrammarTarget(slot.Subjects.CommandId, CommandPolarity.Neutral);
     }
 }
 
@@ -48,7 +66,10 @@ public readonly record struct GrammarTarget(string CommandId, CommandPolarity Po
 public static class VoiceGrammarBuilder
 {
     /// <summary>Construit la grammaire pour un catalogue, un mot d'éveil et un mode d'écoute.</summary>
-    public static VoiceGrammar Build(CommandCatalog catalog, string wakeWord, VoiceInputSettings settings)
+    /// <param name="subjects">Ce que les questions ouvertes savent chercher.</param>
+    public static VoiceGrammar Build(
+        CommandCatalog catalog, string wakeWord, VoiceInputSettings settings,
+        IReadOnlyList<SpokenSubjects>? subjects = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(settings);
@@ -91,7 +112,26 @@ public static class VoiceGrammarBuilder
             }
         }
 
-        return new VoiceGrammar(alternatives, mapping, wakeRequired);
+        // Le nom seul, qui ne commande rien. Sans lui, « Optimus » suivi d'une hesitation etait
+        // force vers la phrase la plus proche : « Optimus feux », a 0,96.
+        alternatives.Add(wakeWord);
+
+        return new VoiceGrammar(alternatives, mapping, wakeRequired)
+        {
+            Slots = (subjects ?? [])
+                .Where(s => s.Names.Count > 0)
+                .Select(s => new VoiceSlot(OpenersOf(s.CommandId), s))
+                .Where(s => s.Openers.Count > 0)
+                .ToArray(),
+        };
+
+        string[] OpenersOf(string id) => catalog.TryGet(id, out CommandDefinition? question) && question is not null
+            ? question.VoicePhrases
+                .Select(p => p.Trim())
+                .Where(p => p.Length > 0)
+                .SelectMany(p => wakeRequired ? new[] { $"{wakeWord} {p}" } : [$"{wakeWord} {p}", p])
+                .ToArray()
+            : [];
 
         static IEnumerable<(string Phrase, CommandPolarity Polarity)> Sensed(CommandDefinition command)
         {

@@ -69,6 +69,19 @@ public sealed class SettingsWriterTests : IDisposable
     }
 
     [Fact]
+    public void Le_raccourci_d_urgence_s_ecrit_sans_toucher_aux_autres()
+    {
+        string path = Copy(Path.Combine("data", "profiles", "default.json"), "profile.json");
+
+        SettingsWriter.SaveEmergencyShortcut(path, "CTRL+ALT+F12");
+
+        Assert.Equal("CTRL+ALT+F12", ProfileLoader.Load(path).Value.KillSwitchKey);
+
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.Equal("CTRL+ALT+S", document.RootElement.GetProperty("hotkeys").GetProperty("toggle_simulation").GetString());
+    }
+
+    [Fact]
     public void Ecrire_les_curseurs_preserve_le_lexique_et_les_regles()
     {
         string path = Copy(Path.Combine("data", "copilots", "optimus", "personality.json"), "personality.json");

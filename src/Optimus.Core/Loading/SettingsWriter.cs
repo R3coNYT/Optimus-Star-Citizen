@@ -51,6 +51,15 @@ public static class SettingsWriter
         });
     }
 
+    /// <summary>Écrit le raccourci d'arrêt d'urgence, sous la forme « CTRL+ALT+PAUSE ».</summary>
+    public static void SaveEmergencyShortcut(string profilePath, string shortcut)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(profilePath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(shortcut);
+
+        Patch(profilePath, root => Section(root, "hotkeys")["kill_switch"] = shortcut);
+    }
+
     /// <summary>
     /// Écrit le profil de touches actif.
     ///

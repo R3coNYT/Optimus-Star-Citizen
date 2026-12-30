@@ -32,8 +32,9 @@ to end.
 
 The desktop application covers listening, the catalogue, key bindings, macros, settings, what
 Optimus failed to understand, a Shop tab (prices and where to buy, from the players' site
-[UEX](https://uexcorp.space)), and a 3D map of the star systems with local day and night. A command-line test bench doubles all of it, with no microphone, no
-keyboard and no game.
+[UEX](https://uexcorp.space)), and a 3D map of the star systems with local day and night. Two
+questions can be asked aloud: where to buy an item, and which mineral gives a scan number. A
+command-line test bench doubles all of it, with no microphone, no keyboard and no game.
 
 ```bash
 dotnet run --project tools/Optimus.Cli -- "Optimus, lights on"

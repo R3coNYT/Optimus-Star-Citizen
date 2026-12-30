@@ -157,7 +157,7 @@ Every requirement carries a stable identifier, a priority (**M** = MVP v0.1, **1
 | RS-04 | Granular permissions per Discord user or role: `view_status`, `view_commands`, `execute_commands`, `modify_config` — **`execute_commands` defaults to `false`** | |
 | RS-05 | Intent whitelist: the LLM can never name a non-existent action or a system command | §75 |
 | RS-06 | Mandatory spoken confirmation for actions marked `dangerous` (eject, self destruct, cargo jettison) | |
-| RS-07 | A kill switch that behaves like a hardware one: a global shortcut (default `F12`… **to be confirmed**, `F12` is taken in SC — propose `Ctrl+Alt+Pause`) cutting all injection | |
+| RS-07 | A kill switch that behaves like a hardware one: a global shortcut (`Ctrl+Alt+Pause`, `hotkeys.kill_switch` in the profile) cutting all injection; it only ever engages | |
 | RS-08 | Local API: a bearer token generated at first launch, stored encrypted (DPAPI), rotatable | |
 | RS-09 | No secret in clear text in configuration files, and none ever sent to a client | The Jean-Bot lesson |
 | RS-10 | Plugins: permissions declared in the manifest, validated at install, signature checked for packs | |

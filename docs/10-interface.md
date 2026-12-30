@@ -230,6 +230,15 @@ with the age of each report (highlighted past 30 days).
 Source: the public lists of [UEX](https://uexcorp.space/api/documentation/), reported by players, no
 key required.
 
+**By voice.** “Where can I buy a P4-AR?”, “Where can I sell gold?”. Optimus gives the full name, the
+best price, the shop, how many others there are, and the price's age past 30 days. Everything is read
+on this PC; if no price was ever loaded, it says so and downloads nothing.
+
+- The microphone expects about 1,500 names, not all 3,200: no clothing, food, liveries or decorations
+  (unless starred), and armour is asked for without its colour. A typed question searches everything.
+- **English names misheard.** Measured on 2026-12-30 with synthetic voices, about three names out of
+  four are right. The answer always repeats the name, so a mistake can be heard (D88).
+
 ### 14. MAP — *where is it, is it daylight there, and where am I?*
 
 A system in 3D, or one planet or moon up close with its places. Drag to turn, wheel to zoom,
@@ -248,6 +257,11 @@ double-click to get closer or step back; the search on the right goes to any pla
 - The surfaces are painted by Optimus from one tint. No artwork from the game.
 - Shops known at the chosen place are listed when the Shop tab's prices have been loaded.
 
+Source: [VerseTime](https://github.com/dydrmr/VerseTime) (GPL-3.0) for Stanton, Pyro and the day/night
+method; a few names and positions, Nyx above all, read in the game data published by the
+[Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data). `tools/build-starmap.py`
+rebuilds `data/starmap/starmap.json`. Nobody has recorded how Nyx I turns: no day or night there.
+
 ### 15. TABLET PAGE — *Optimus under a finger, away from the keyboard*
 
 Opened from Settings, off by default, and paired once with a code. In the tablet's own browser:
@@ -261,10 +275,26 @@ Opened from Settings, off by default, and paired once with a code. In the tablet
 
 How it is protected: `docs/12`, 12.1 bis.
 
-Source: [VerseTime](https://github.com/dydrmr/VerseTime) (GPL-3.0) for Stanton, Pyro and the day/night
-method; a few names and positions, Nyx above all, read in the game data published by the
-[Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data). `tools/build-starmap.py`
-rebuilds `data/starmap/starmap.json`. Nobody has recorded how Nyx I turns: no day or night there.
+### 16. EMERGENCY SHORTCUT — *stop without leaving the game*
+
+`Ctrl+Alt+Pause`, active as long as Optimus runs, game in front included. It cuts the running macro,
+refuses what was waiting, and Optimus says “Emergency stop”. Pressing it again changes nothing: it is
+lifted from the window, the tray or the Stream Deck. The button's tooltip recalls it.
+
+**Settings › Emergency stop shortcut** changes it at once, for keyboards with no Pause key. It takes
+Ctrl or Alt with another key, and refuses a combination the game already uses: Optimus sees the keys
+it sends, and would stop itself.
+
+### 17. MINING BY VOICE — *what is this rock?*
+
+“Signature 17 200” → “17200: Ice, 4 rocks.” Each mineral has its own scan number, multiplied by the
+number of rocks in the cluster. When two minerals fit, Optimus prefers the cluster size the game
+really spawns, or names both. Gems share one number per way of mining them, so it cannot say which.
+“Scan” is not an opening word: read the French way, Windows takes it for the “scanner” command.
+
+`data/mining/signatures.json` is rebuilt by `tools/build-mining.py` from the game data published by
+the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data) (game 5.0). Numbers can
+change with a game update.
 
 ---
 

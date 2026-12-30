@@ -33,7 +33,7 @@ public sealed class GrammarTests
         // Les alternatives sont ACCENTUEES depuis que le moteur en derive la prononciation :
         // « Optimus prépare le décollage », pas « optimus prepare le decollage ». La garantie
         // porte sur le sens, pas sur la casse - on normalise avant de la verifier.
-        Assert.All(grammar.Alternatives, phrase =>
+        Assert.All(grammar.Alternatives.Where(p => p != "Optimus"), phrase =>
             Assert.StartsWith("optimus ", TextNormalizer.Normalize(phrase), StringComparison.Ordinal));
     }
 

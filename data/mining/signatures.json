@@ -1,0 +1,32 @@
+{
+  "minerals": [
+    {"name": "hand-mined gems", "fr": "gemmes à ramasser à la main", "signature": 3000, "max": 25},
+    {"name": "Quantainium", "fr": "Quantainium", "signature": 3170, "max": 2},
+    {"name": "Stileron", "fr": "Stileron", "signature": 3185, "max": 2},
+    {"name": "Savrilium", "fr": "Savrilium", "signature": 3200, "max": 2},
+    {"name": "Ouratite", "fr": "Ouratite", "signature": 3370, "max": 3},
+    {"name": "Riccite", "fr": "Riccite", "signature": 3385, "max": 3},
+    {"name": "Lindinium", "fr": "Lindinium", "signature": 3400, "max": 3},
+    {"name": "Beryl", "fr": "béryl", "signature": 3540, "max": 4},
+    {"name": "Taranite", "fr": "Taranite", "signature": 3555, "max": 4},
+    {"name": "Borase", "fr": "Borase", "signature": 3570, "max": 4},
+    {"name": "Gold", "fr": "or", "signature": 3585, "max": 4},
+    {"name": "Bexalite", "fr": "Bexalite", "signature": 3600, "max": 4},
+    {"name": "Laranite", "fr": "Laranite", "signature": 3825, "max": 5},
+    {"name": "Aslarite", "fr": "Aslarite", "signature": 3840, "max": 5},
+    {"name": "Titanium", "fr": "titane", "signature": 3855, "max": 5},
+    {"name": "Tungsten", "fr": "tungstène", "signature": 3870, "max": 5},
+    {"name": "Agricium", "fr": "Agricium", "signature": 3885, "max": 5},
+    {"name": "Torite", "fr": "Torite", "signature": 3900, "max": 5},
+    {"name": "ground vehicle gems", "fr": "gemmes à miner en véhicule", "signature": 4000, "max": 25},
+    {"name": "Hephaestanite", "fr": "Hephaestanite", "signature": 4180, "max": 6},
+    {"name": "Tin", "fr": "étain", "signature": 4195, "max": 6},
+    {"name": "Quartz", "fr": "quartz", "signature": 4210, "max": 6},
+    {"name": "Corundum", "fr": "corindon", "signature": 4225, "max": 6},
+    {"name": "Copper", "fr": "cuivre", "signature": 4240, "max": 6},
+    {"name": "Silicon", "fr": "silicium", "signature": 4255, "max": 6},
+    {"name": "Iron", "fr": "fer", "signature": 4270, "max": 6},
+    {"name": "Aluminum", "fr": "aluminium", "signature": 4285, "max": 6},
+    {"name": "Ice", "fr": "glace", "signature": 4300, "max": 6}
+  ]
+}

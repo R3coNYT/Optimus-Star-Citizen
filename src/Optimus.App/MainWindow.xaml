@@ -93,7 +93,8 @@
         <!-- L'arret d'urgence reste visible en permanence (§37) : le chercher dans un
              onglet quand une touche part en boucle serait absurde. -->
         <Button Grid.Column="2" Command="{Binding ToggleKillSwitchCommand}"
-                Content="{Binding KillSwitchLabel}" FontWeight="Bold" Padding="18,10">
+                Content="{Binding KillSwitchLabel}" ToolTip="{Binding KillSwitchHint}"
+                FontWeight="Bold" Padding="18,10">
           <Button.Style>
             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
               <Setter Property="Foreground" Value="{StaticResource Danger}" />
@@ -1035,6 +1036,23 @@
                     <CheckBox IsChecked="{Binding RequireWakeWordInPushToTalk}"
                               IsEnabled="{Binding PushToTalk}"
                               Content="{DynamicResource Settings.ExigerQuandMemeMot}" />
+                  </StackPanel>
+                </ContentControl>
+
+                <ContentControl Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.Emergency}" Style="{StaticResource Label}" />
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBox Grid.Column="0" Text="{Binding EmergencyShortcut, Mode=OneWay}" IsReadOnly="True"
+                               FontFamily="Consolas" VerticalContentAlignment="Center" />
+                      <Button Grid.Column="1" Margin="8,0,0,0" Content="{DynamicResource Settings.PressShortcut}"
+                              Command="{Binding CaptureEmergencyKeyCommand}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource Hint}" Text="{DynamicResource Settings.EmergencyHint}" />
                   </StackPanel>
                 </ContentControl>
 

@@ -251,6 +251,7 @@
   <sys:String x:Key="App.RealMode">MODE RÉEL</sys:String>
   <sys:String x:Key="App.Unblock">Débloquer les commandes</sys:String>
   <sys:String x:Key="App.KillSwitch">ARRÊT D'URGENCE</sys:String>
+  <sys:String x:Key="App.KillSwitchHint">{0} arrête tout, même depuis le jeu. Pour débloquer, revenez ici.</sys:String>
   <sys:String x:Key="App.GameDetected">détecté · {0}</sys:String>
   <sys:String x:Key="App.Foreground">au premier plan</sys:String>
   <sys:String x:Key="App.Background">en arrière-plan</sys:String>
@@ -342,6 +343,14 @@
   <sys:String x:Key="Log.RealModeOn">mode réel activé</sys:String>
   <sys:String x:Key="Log.BackToSimulation">retour en simulation</sys:String>
   <sys:String x:Key="Log.KillSwitchOn">ARRÊT D'URGENCE engagé</sys:String>
+  <sys:String x:Key="Log.EmergencySaid">Arrêt d'urgence.</sys:String>
+  <sys:String x:Key="Settings.Emergency">RACCOURCI D'ARRÊT D'URGENCE</sys:String>
+  <sys:String x:Key="Settings.PressShortcut">Changer</sys:String>
+  <sys:String x:Key="Settings.EmergencyHint">Il arrête tout, même depuis le jeu, et ne relance jamais. Prenez Ctrl ou Alt avec une autre touche. Si votre clavier n'a pas de touche Pause, changez-le ici.</sys:String>
+  <sys:String x:Key="Settings.EmergencyUnsafe">Ce raccourci ne convient pas.&#10;&#10;Il faut Ctrl ou Alt avec une autre touche, par exemple Ctrl+Alt+Fin : une touche seule arrêterait tout pendant que vous jouez.</sys:String>
+  <sys:String x:Key="Settings.EmergencyTaken">Le jeu se sert déjà de ce raccourci ({0}).&#10;&#10;Optimus s'arrêterait lui-même en l'envoyant. Choisissez-en un autre.</sys:String>
+  <sys:String x:Key="Log.PressEmergency">pressez le nouveau raccourci d'arrêt d'urgence</sys:String>
+  <sys:String x:Key="Log.KeyNotSendable">Optimus ne sait pas envoyer « {0} » au jeu</sys:String>
   <sys:String x:Key="Log.KillSwitchOff">commandes débloquées</sys:String>
   <sys:String x:Key="Log.PressKeyFor">pressez la touche pour « {0} »</sys:String>
   <sys:String x:Key="Log.RememberToExport">N'oubliez pas d'exporter vers le jeu, sinon la frappe partira dans le vide.</sys:String>

@@ -23,6 +23,8 @@ public sealed class WindowKeyCapture : IDisposable
 {
     private const int WmKeyDown = 0x0100;
     private const int WmSysKeyDown = 0x0104;
+    private const nint VkBreak = 0x03;
+    private const nint VkPause = 0x13;
 
     private readonly HwndSource _source;
     private readonly TaskCompletionSource<InputSpec?> _completion =
@@ -69,7 +71,9 @@ public sealed class WindowKeyCapture : IDisposable
         ushort scanCode = (ushort)((bits >> 16) & 0xFF);
         bool extended = ((bits >> 24) & 0x01) != 0;
 
-        string? name = ScanCodeMap.NameOf(scanCode, extended);
+        // Pause a le scancode de Verr. Num, et devient « Attn » avec Ctrl : seul le code virtuel
+        // la distingue, et elle est a la meme place sur tous les claviers.
+        string? name = wParam is VkPause or VkBreak ? "PAUSE" : ScanCodeMap.NameOf(scanCode, extended);
 
         if (name is null || IsModifier(name))
         {

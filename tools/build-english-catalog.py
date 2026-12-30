@@ -200,6 +200,15 @@ T = {
  'ship.ask.contract': ('Ask about the contract',
    ['what is my contract', 'remind me of the contract', 'what is my objective', 'current contract'], [], []),
 
+ 'shop.ask.buy': ('Ask where to buy an item',
+   ['where to buy', 'where can i buy', 'where can i find'], [], []),
+
+ 'shop.ask.sell': ('Ask where to sell an item',
+   ['where to sell', 'where can i sell'], [], []),
+
+ 'mining.ask.signature': ('Identify a mineral from its scan number',
+   ['signature', 'mineral', 'which mineral is'], [], []),
+
  'system.simulation.toggle': ('Toggle simulation mode', ['simulation mode'],
    ['simulation on'], ['simulation off', 'turn off simulation']),
 

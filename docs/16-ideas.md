@@ -1,15 +1,10 @@
 # 16 — Ideas for later
 
 Noted on 2026-12-30, after studying two community tools: [Spooner Systems](https://systems.citizenspooner.com)
-and [CommandGlass](https://robertogeek.com/CommandGlass/en/). Nothing here is started. The order is
-the suggested one.
+and [CommandGlass](https://robertogeek.com/CommandGlass/en/). All six ideas noted that day are
+now built (`docs/10`); the limits below still hold for the next ones.
 
-| # | Idea | What it takes |
-|---|---|---|
-| 5 | **Mining by voice.** Say the scan number, hear the mineral | The mineral data must first be extracted from the game |
-| 6 | **Shop by voice.** “Where can I buy a P4-AR?” | The Shop tab exists; this is a spoken question on top of it |
-
-## Limits that apply to all of them
+## Limits
 
 - **An alert never presses a key.** CIG's licence allows a display to follow telemetry, never a
   gameplay action. Optimus may say “missile!”; it may not launch the decoys by itself.

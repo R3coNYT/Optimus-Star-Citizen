@@ -75,9 +75,10 @@ public sealed partial class PushToTalkWatcher : IDisposable
     /// Traduit un nom de touche en code de touche virtuelle.
     ///
     /// <c>GetAsyncKeyState</c> raisonne en codes virtuels, pas en scancodes — contrairement à
-    /// l'injection, où la table fixe en positions US est impérative. Ici la disposition n'a pas
-    /// d'importance : on demande « la touche Inser est-elle enfoncée », pas « quelle touche se
-    /// trouve à telle position ».
+    /// l'injection, où la table fixe en positions US est impérative. Pour Inser ou F9, la
+    /// disposition ne change rien. Pour une lettre, si : le nom enregistré est une position, et
+    /// sur un clavier français la touche nommée « A » est celle marquée Q. C'est donc à Windows
+    /// de dire quelle lettre se trouve là.
     /// </summary>
     private static ushort ResolveVirtualKey(string keyName) => keyName.Trim().ToUpperInvariant() switch
     {
@@ -101,29 +102,38 @@ public sealed partial class PushToTalkWatcher : IDisposable
         "F13" => 0x7C,
         "F14" => 0x7D,
         "F15" => 0x7E,
-        var name when name.Length == 1 && name[0] is >= 'A' and <= 'Z' => (ushort)name[0],
-        var name when name.Length == 1 && name[0] is >= '0' and <= '9' => (ushort)name[0],
+        var name when name.Length == 1 && ScanCodeMap.TryGet(name, out ScanCode position)
+                      && MapVirtualKey(position.Value, ScanCodeToVirtualKey) is > 0 and uint found =>
+            (ushort)found,
         var name when name.StartsWith('F') && int.TryParse(name[1..], out int index) && index is >= 1 and <= 12 =>
             (ushort)(0x70 + index - 1),
         _ => throw new ArgumentException($"Touche de push-to-talk non reconnue : « {keyName} ».", nameof(keyName)),
     };
 
     /// <summary>Vérifie qu'un nom de touche est utilisable, sans lever.</summary>
-    public static bool IsSupported(string keyName)
+    public static bool IsSupported(string keyName) => TryResolve(keyName, out _);
+
+    internal static bool TryResolve(string keyName, out ushort virtualKey)
     {
         try
         {
-            _ = ResolveVirtualKey(keyName);
+            virtualKey = ResolveVirtualKey(keyName);
             return true;
         }
         catch (ArgumentException)
         {
+            virtualKey = 0;
             return false;
         }
     }
 
+    private const uint ScanCodeToVirtualKey = 3;
+
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int virtualKey);
+
+    [LibraryImport("user32.dll", EntryPoint = "MapVirtualKeyW")]
+    private static partial uint MapVirtualKey(uint code, uint mapType);
 
     public void Dispose()
     {

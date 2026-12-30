@@ -227,6 +227,7 @@ public sealed class ShopViewModel : ObservableObject
         try
         {
             _failed = !await _runtime.Shop.RefreshAsync();
+            _ = _runtime.RefreshShopVoiceAsync();
         }
         finally
         {
@@ -277,6 +278,7 @@ public sealed class ShopViewModel : ObservableObject
     private bool Mark(ShopArticle article, bool favorite)
     {
         bool done = _runtime.Shop.Favorites.Set(article, favorite);
+        _ = _runtime.RefreshShopVoiceAsync();
         Raise(nameof(FavoritesLabel));
         return done;
     }

@@ -24,7 +24,7 @@ public sealed class WindowsGrammarListener : IVoiceCommandListener
 {
     private readonly SpeechRecognitionEngine _engine;
     private readonly VoiceGrammar _grammar;
-    private readonly Grammar _loadedGrammar;
+    private readonly Grammar[] _loaded;
     private readonly double _confidenceThreshold;
     private readonly double _noiseFloor;
     private bool _listening;
@@ -59,20 +59,42 @@ public sealed class WindowsGrammarListener : IVoiceCommandListener
 
         _engine = new SpeechRecognitionEngine(recognizer);
 
-        Choices choices = new();
-        choices.Add(grammar.Alternatives.ToArray());
+        _loaded = GrammarsFor(grammar, culture);
 
-        System.Speech.Recognition.GrammarBuilder builder = new()
+        foreach (Grammar loaded in _loaded)
         {
-            Culture = CultureInfo.GetCultureInfo(culture),
-        };
-        builder.Append(choices);
-
-        _loadedGrammar = new Grammar(builder) { Name = "optimus", Enabled = true };
-        _engine.LoadGrammar(_loadedGrammar);
+            _engine.LoadGrammar(loaded);
+        }
 
         _engine.SpeechRecognized += OnRecognized;
         _engine.SpeechRecognitionRejected += OnRejected;
+    }
+
+    /// <summary>Les commandes en phrases entières, puis une grammaire par question ouverte.</summary>
+    internal static Grammar[] GrammarsFor(VoiceGrammar grammar, string culture)
+    {
+        CultureInfo spoken = CultureInfo.GetCultureInfo(culture);
+
+        System.Speech.Recognition.GrammarBuilder commands = new() { Culture = spoken };
+        commands.Append(new Choices(grammar.Alternatives.ToArray()));
+
+        return
+        [
+            new Grammar(commands) { Name = "optimus" },
+            .. grammar.Slots.Select(slot =>
+            {
+                System.Speech.Recognition.GrammarBuilder question = new() { Culture = spoken };
+                question.Append(new Choices(slot.Openers.ToArray()));
+
+                if (slot.Subjects.Articles.Count > 0)
+                {
+                    question.Append(new Choices(slot.Subjects.Articles.ToArray()), 0, 1);
+                }
+
+                question.Append(new Choices(slot.Subjects.Names.ToArray()));
+                return new Grammar(question) { Name = slot.Subjects.CommandId };
+            }),
+        ];
     }
 
     public string Id => "windows-grammar";
@@ -134,7 +156,10 @@ public sealed class WindowsGrammarListener : IVoiceCommandListener
 
         if (!_disposed)
         {
-            _loadedGrammar.Enabled = active;
+            foreach (Grammar loaded in _loaded)
+            {
+                loaded.Enabled = active;
+            }
         }
     }
 

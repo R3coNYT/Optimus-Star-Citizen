@@ -255,6 +255,7 @@
   <sys:String x:Key="App.RealMode">REAL MODE</sys:String>
   <sys:String x:Key="App.Unblock">Unblock commands</sys:String>
   <sys:String x:Key="App.KillSwitch">EMERGENCY STOP</sys:String>
+  <sys:String x:Key="App.KillSwitchHint">{0} stops everything, even from inside the game. To unblock, come back here.</sys:String>
   <sys:String x:Key="App.GameDetected">detected · {0}</sys:String>
   <sys:String x:Key="App.Foreground">in the foreground</sys:String>
   <sys:String x:Key="App.Background">in the background</sys:String>
@@ -346,6 +347,14 @@
   <sys:String x:Key="Log.RealModeOn">real mode on</sys:String>
   <sys:String x:Key="Log.BackToSimulation">back to simulation</sys:String>
   <sys:String x:Key="Log.KillSwitchOn">EMERGENCY STOP engaged</sys:String>
+  <sys:String x:Key="Log.EmergencySaid">Emergency stop.</sys:String>
+  <sys:String x:Key="Settings.Emergency">EMERGENCY STOP SHORTCUT</sys:String>
+  <sys:String x:Key="Settings.PressShortcut">Change</sys:String>
+  <sys:String x:Key="Settings.EmergencyHint">It stops everything, even from inside the game, and never restarts anything. Use Ctrl or Alt with another key. If your keyboard has no Pause key, change it here.</sys:String>
+  <sys:String x:Key="Settings.EmergencyUnsafe">This shortcut will not do.&#10;&#10;It takes Ctrl or Alt with another key, for example Ctrl+Alt+End: a key on its own would stop everything while you play.</sys:String>
+  <sys:String x:Key="Settings.EmergencyTaken">The game already uses this shortcut ({0}).&#10;&#10;Optimus would stop itself when sending it. Pick another one.</sys:String>
+  <sys:String x:Key="Log.PressEmergency">press the new emergency stop shortcut</sys:String>
+  <sys:String x:Key="Log.KeyNotSendable">Optimus cannot send “{0}” to the game</sys:String>
   <sys:String x:Key="Log.KillSwitchOff">commands released</sys:String>
   <sys:String x:Key="Log.PressKeyFor">press the key for “{0}”</sys:String>
   <sys:String x:Key="Log.RememberToExport">Remember to export to the game, or the keystroke will go nowhere.</sys:String>

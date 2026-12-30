@@ -1384,6 +1384,41 @@
       "cooldown_ms": 1000
     },
     {
+      "id": "shop.ask.buy",
+      "kind": "query",
+      "name": "Ask where to buy an item",
+      "category": "system",
+      "voice_phrases": [
+        "where to buy",
+        "where can i buy",
+        "where can i find"
+      ],
+      "actions": []
+    },
+    {
+      "id": "shop.ask.sell",
+      "kind": "query",
+      "name": "Ask where to sell an item",
+      "category": "system",
+      "voice_phrases": [
+        "where to sell",
+        "where can i sell"
+      ],
+      "actions": []
+    },
+    {
+      "id": "mining.ask.signature",
+      "kind": "query",
+      "name": "Identify a mineral from its scan number",
+      "category": "mining",
+      "voice_phrases": [
+        "signature",
+        "mineral",
+        "which mineral is"
+      ],
+      "actions": []
+    },
+    {
       "id": "system.simulation.toggle",
       "kind": "query",
       "name": "Toggle simulation mode",

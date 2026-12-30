@@ -12,6 +12,7 @@ using Optimus.Core.Domain.Commands;
 using Optimus.Core.Execution;
 using Optimus.Infrastructure.Game;
 using Optimus.Infrastructure.Hosting;
+using Optimus.Infrastructure.Input;
 using Optimus.Infrastructure.Speech;
 
 namespace Optimus.App.ViewModels;
@@ -359,6 +360,10 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     public string KillSwitchLabel =>
         Localization.Localizer.T(_runtime.KillSwitch ? "App.Unblock" : "App.KillSwitch");
 
+    public string? KillSwitchHint => _runtime.EmergencyShortcut is string shortcut
+        ? Localization.Localizer.T("App.KillSwitchHint", shortcut)
+        : null;
+
     public bool CombatActive => _runtime.CombatActive;
 
     public string GameLabel => _game.IsRunning
@@ -429,6 +434,9 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     /// </summary>
     public async Task WarmUpAsync()
     {
+        // Avant tout le reste : l'arret d'urgence n'attend pas qu'une voix se charge.
+        _runtime.WatchEmergencyKey();
+
         await _runtime.WarmUpAsync().ConfigureAwait(true);
 
         // L'API locale monte apres le prechauffage : elle n'est utile qu'une fois le moteur
@@ -546,6 +554,13 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             if (captured is null)
             {
                 Add(Localization.Localizer.T("Log.CaptureCancelled"), null, ActivityLevel.Muted);
+                return;
+            }
+
+            // Pause se capture pour l'arret d'urgence, mais Optimus ne sait pas l'envoyer au jeu.
+            if (!ScanCodeMap.TryGet(captured.Key, out _))
+            {
+                Add(Localization.Localizer.T("Log.KeyNotSendable", captured.Key), null, ActivityLevel.Warning);
                 return;
             }
 
@@ -948,6 +963,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
             Raise(nameof(IsReal));
             Raise(nameof(KillSwitch));
             Raise(nameof(KillSwitchLabel));
+            Raise(nameof(KillSwitchHint));
             Raise(nameof(CombatActive));
             Raise(nameof(BindingSummary));
             Raise(nameof(WakeWord));

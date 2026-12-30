@@ -97,4 +97,46 @@ public sealed class RuntimeWiringTests
         Assert.Equal(sends, gated);
         Assert.Contains("KillSwitch=engaged;if(engaged){_gate.Interrupt();}", flat, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// Une question sur la boutique ne télécharge rien : la politique de confidentialité promet que
+    /// les prix ne se demandent que depuis l'onglet, d'un clic ou d'une case cochée.
+    /// </summary>
+    [Fact]
+    public void Le_moteur_ne_demande_jamais_les_prix_de_lui_meme()
+    {
+        Assert.Contains("Shop.LoadCachedAsync()", Source, StringComparison.Ordinal);
+        Assert.DoesNotContain("RefreshAsync()", Source, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Le raccourci clavier arrête, et ne relance jamais : dans l'affolement on appuie deux fois.
+    /// Il est surveillé dès l'ouverture, avant tout ce qui peut traîner ou échouer.
+    /// </summary>
+    [Fact]
+    public void Le_raccourci_d_urgence_est_branche_et_ne_fait_qu_arreter()
+    {
+        string source = Source;
+        int start = source.IndexOf("private void OnEmergencyKey", StringComparison.Ordinal);
+        Assert.True(start > 0, "OnEmergencyKey est introuvable.");
+        string body = source[start..source.IndexOf("\n    }", start, StringComparison.Ordinal)];
+
+        Assert.Contains("SetKillSwitch(true)", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("SetKillSwitch(!", body, StringComparison.Ordinal);
+
+        string model = File.ReadAllText(Path.Combine(
+            TestData.RepositoryRoot, "src", "Optimus.App", "ViewModels", "MainViewModel.cs"));
+        int warmUp = model.IndexOf("public async Task WarmUpAsync", StringComparison.Ordinal);
+        int watch = model.IndexOf("_runtime.WatchEmergencyKey();", StringComparison.Ordinal);
+
+        // Le meme appel sert aux Reglages : un raccourci change doit remplacer l'ancien sans relancer.
+        string settings = File.ReadAllText(Path.Combine(
+            TestData.RepositoryRoot, "src", "Optimus.App", "ViewModels", "SettingsViewModel.cs"));
+        int saved = settings.IndexOf("SettingsWriter.SaveEmergencyShortcut", StringComparison.Ordinal);
+        int reloaded = settings.IndexOf("_runtime.ReloadSettingsAsync()", saved, StringComparison.Ordinal);
+        Assert.True(settings.IndexOf("_runtime.WatchEmergencyKey();", StringComparison.Ordinal) > reloaded);
+
+        Assert.True(watch > warmUp, "La surveillance n'est pas demandée à l'ouverture.");
+        Assert.True(watch < model.IndexOf("await ", warmUp, StringComparison.Ordinal), "Elle passe après une attente.");
+    }
 }

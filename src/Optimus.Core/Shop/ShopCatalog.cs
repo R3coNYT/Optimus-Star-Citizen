@@ -158,8 +158,9 @@ public sealed class ShopCatalog
     }
 
     /// <summary>UEX écrit « Pharmacy - Lorville » ; quand on regarde déjà Lorville, la fin n'apprend rien.</summary>
-    private static string WithoutPlace(string shop, string place) =>
-        shop.EndsWith($" - {place}", StringComparison.OrdinalIgnoreCase) ? shop[..^(place.Length + 3)] : shop;
+    internal static string WithoutPlace(string shop, string place) =>
+        shop.LastIndexOf(" - ", StringComparison.Ordinal) is > 0 and int dash
+        && place.StartsWith(shop[(dash + 3)..], StringComparison.OrdinalIgnoreCase) ? shop[..dash] : shop;
 
     private static string Tight(string name) =>
         SearchText.Simplify(name).Replace(" ", string.Empty, StringComparison.Ordinal);

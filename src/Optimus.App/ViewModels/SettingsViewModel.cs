@@ -69,6 +69,7 @@ public sealed class SettingsViewModel : ObservableObject
     private string _telemetryPassphrase = string.Empty;
     private Core.Game.ShipAlarm _mutedAlerts;
     private bool _dirty;
+    private string _emergencyShortcut = string.Empty;
     private string? _language;
 
     public SettingsViewModel(OptimusRuntime runtime, Action<string, string?, ActivityLevel> log)
@@ -79,6 +80,7 @@ public sealed class SettingsViewModel : ObservableObject
         SaveCommand = new AsyncRelayCommand(SaveAsync, () => IsDirty);
         RevertCommand = new RelayCommand(Revert, () => IsDirty);
         CaptureKeyCommand = new AsyncRelayCommand(CaptureKeyAsync, () => PushToTalk);
+        CaptureEmergencyKeyCommand = new AsyncRelayCommand(CaptureEmergencyKeyAsync);
         TestVoiceCommand = new AsyncRelayCommand(TestVoiceAsync);
         ProbeAiCommand = new AsyncRelayCommand(ProbeAiAsync, () => AiEnabled);
         RegenerateTokenCommand = new RelayCommand(RegenerateToken, () => ApiEnabled);
@@ -100,6 +102,8 @@ public sealed class SettingsViewModel : ObservableObject
     public RelayCommand RevertCommand { get; }
 
     public AsyncRelayCommand CaptureKeyCommand { get; }
+
+    public AsyncRelayCommand CaptureEmergencyKeyCommand { get; }
 
     public AsyncRelayCommand TestVoiceCommand { get; }
 
@@ -232,6 +236,10 @@ public sealed class SettingsViewModel : ObservableObject
         get => _pushToTalkKey;
         set => Track(ref _pushToTalkKey, value);
     }
+
+    /// <summary>Le raccourci d'arrêt d'urgence, tel qu'il se lit sur ce clavier.</summary>
+    public string EmergencyShortcut =>
+        EmergencyKey.TryCreate(_emergencyShortcut, () => { }, out EmergencyKey? key) ? key!.Label : _emergencyShortcut;
 
     public bool RequireWakeWordInPushToTalk
     {
@@ -975,6 +983,7 @@ public sealed class SettingsViewModel : ObservableObject
 
         _pushToTalk = input.Mode == ListeningMode.PushToTalk;
         _pushToTalkKey = input.PushToTalkKey;
+        _emergencyShortcut = _runtime.User.KillSwitchKey;
         _requireWakeWordInPushToTalk = input.RequireWakeWordInPushToTalk;
         _confidenceThreshold = input.ConfidenceThreshold;
         _noiseFloor = input.NoiseFloor;
@@ -1052,6 +1061,8 @@ public sealed class SettingsViewModel : ObservableObject
             NoiseFloor,
             _runtime.User.VoiceInput.InputDeviceId));
 
+        SettingsWriter.SaveEmergencyShortcut(_runtime.ProfilePath, _emergencyShortcut);
+
         SettingsWriter.SaveCopilotVoice(
             _runtime.CopilotPath,
             _runtime.Copilot.Voice with
@@ -1094,6 +1105,7 @@ public sealed class SettingsViewModel : ObservableObject
             AiEnabled, AiProvider.Trim(), AiEndpoint.Trim(), AiModel.Trim(), Math.Max(1, AiBudget)));
 
         await _runtime.ReloadSettingsAsync().ConfigureAwait(true);
+        _runtime.WatchEmergencyKey();
 
         // L'API suit le reglage : l'allumer, l'eteindre ou changer son port prend effet tout de
         // suite, sans redemarrer.
@@ -1138,6 +1150,43 @@ public sealed class SettingsViewModel : ObservableObject
         }
 
         PushToTalkKey = captured.Key;
+    }
+
+    private async Task CaptureEmergencyKeyAsync()
+    {
+        if (Owner is null)
+        {
+            return;
+        }
+
+        _log(Localization.Localizer.T("Log.PressEmergency"), Localization.Localizer.T("Log.EscapeToCancel"), ActivityLevel.Speech);
+
+        Core.Domain.Bindings.InputSpec? captured = await WindowKeyCapture
+            .CaptureAsync(Owner, TimeSpan.FromSeconds(20))
+            .ConfigureAwait(true);
+
+        if (captured is null)
+        {
+            return;
+        }
+
+        string? problem = null;
+
+        if (EmergencyKey.ShortcutOf(captured) is not string shortcut)
+        {
+            problem = Localization.Localizer.T("Settings.EmergencyUnsafe");
+        }
+        else if (EmergencyKey.ClashIn(_runtime.Bindings, shortcut) is string action)
+        {
+            problem = Localization.Localizer.T("Settings.EmergencyTaken", action);
+        }
+        else
+        {
+            Track(ref _emergencyShortcut, shortcut, nameof(EmergencyShortcut));
+            return;
+        }
+
+        MessageBox.Show(problem, "Optimus", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     private async Task TestVoiceAsync()
@@ -1432,6 +1481,7 @@ public sealed class SettingsViewModel : ObservableObject
         foreach (string property in new[]
         {
             nameof(PushToTalk), nameof(AlwaysOn), nameof(ModeExplanation), nameof(PushToTalkKey),
+            nameof(EmergencyShortcut),
             nameof(RequireWakeWordInPushToTalk), nameof(WakeWord), nameof(ConfidenceThreshold),
             nameof(NoiseFloor), nameof(ThresholdExplanation), nameof(VoiceId), nameof(Rate),
             nameof(Volume), nameof(Humor), nameof(Sarcasm), nameof(Formality), nameof(Verbosity),
