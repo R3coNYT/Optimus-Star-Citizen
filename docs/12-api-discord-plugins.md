@@ -4,7 +4,7 @@
 
 Hosted **inside the application's process**, bound to `127.0.0.1` only. It serves: the UI
 (eventually), the Discord bot, plugins, a tablet/SIMPIT companion, and future clients. It is
-**never** exposed on the local network.
+**never** exposed on the local network: the tablet page is a separate server, described in 12.1 bis.
 
 ### What is shipped (2026-08-27)
 
@@ -114,6 +114,36 @@ so they are also there on foot.
    without padding, so `A-Za-z0-9-_` only, which RFC 6455 accepts as a subprotocol name.
 7. LAN listening is possible **only** through an option shown with a clear warning, with a
    mandatory token, and never enabled by default.
+
+### 12.1 bis The tablet page
+
+A touch page served to the home network (Settings ▸ Tablet page, **off by default**, port 8732). It is
+the only part of Optimus that listens on the network, and it is not the local API: other port, other
+tokens, and nothing but what the page needs.
+
+| Route | Paired only | Purpose |
+|---|---|---|
+| `GET /`, `/tablet.css`, `/tablet.js`, `/texts` | no | the page and its words |
+| `POST /pair` | no | exchanges the code for a cookie |
+| `GET /buttons`, `/favorites` | yes | commands that have a key; Shop favourites |
+| `GET /events` | yes | live state (server-sent events), only on change |
+| `POST /press` | yes | runs a command, through the same guard as the voice; 120 a minute |
+| `POST /stop` | yes | engages the kill switch; only the PC can lift it |
+
+- **Who gets in**: private IPv4 addresses only, even if a router port is forwarded by mistake.
+- **Pairing**: a six-digit code shown on the PC on request, valid five minutes, once, and cancelled
+  after five mistakes. The tablet keeps an `HttpOnly`, `SameSite=Strict` cookie; the PC keeps the
+  secrets DPAPI-encrypted in `%APPDATA%\Optimus\tablet\paired.dat`. “Forget the tablets” closes
+  their pages at once.
+- **Other sites cannot press**: the `Host` must be an IP address, the `Origin` must match, and only
+  JSON is accepted.
+- **No dangerous command**, not even inside a macro: a touch button asks for no confirmation.
+- **Not encrypted.** A self-made certificate would make the tablet show a security warning, and
+  teaching the pilot to dismiss it would be worse. Someone already on the same Wi-Fi could read the
+  traffic, hence the warning in Settings and the rule above.
+- **The ship's state has its own box**, off by default. CIG's licence keeps telemetry on “the
+  player's device and connected local peripherals”; a tablet on the home network seems to fit, but
+  the text does not say so.
 
 ---
 

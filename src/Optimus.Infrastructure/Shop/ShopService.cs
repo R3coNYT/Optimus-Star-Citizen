@@ -32,6 +32,7 @@ public sealed class ShopService : IDisposable
     internal ShopService(string folder, HttpMessageHandler? handler)
     {
         _path = Path.Combine(folder, "catalog.json");
+        Favorites = new ShopFavorites(folder);
         _http = new HttpClient(handler ?? new SocketsHttpHandler
         {
             AutomaticDecompression = DecompressionMethods.All,
@@ -50,6 +51,8 @@ public sealed class ShopService : IDisposable
 
     /// <summary>Les derniers prix connus, ou <c>null</c> si rien n'a jamais été chargé.</summary>
     public ShopCatalog? Catalog { get; private set; }
+
+    public ShopFavorites Favorites { get; }
 
     /// <summary>Relit les prix gardés sur le disque. Ne touche pas au réseau.</summary>
     public async Task LoadCachedAsync()

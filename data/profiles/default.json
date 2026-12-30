@@ -93,6 +93,17 @@
     "enabled": false,
     "port": 2942
   },
+  "tablet": {
+    "notes": [
+      "Page pour tablette, FERMEE par defaut : la seule partie d'Optimus qui ecoute sur le reseau de",
+      "la maison. Elle exige un appairage par code, et ne propose aucune commande dangereuse.",
+      "show_ship y montre aussi l'etat du vaisseau, si la telemetrie est activee.",
+      "Les tablettes appairees NE SONT PAS ICI : elles sont chiffrees dans %APPDATA%/Optimus/tablet."
+    ],
+    "enabled": false,
+    "port": 8732,
+    "show_ship": false
+  },
   "safety": {
     "simulation_mode": false,
     "require_game_foreground": true,

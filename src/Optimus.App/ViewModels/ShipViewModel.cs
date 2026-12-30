@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using Optimus.App.Mvvm;
 using Optimus.Core.Game;
 using Optimus.Infrastructure.Game;
@@ -58,7 +57,7 @@ public sealed class ShipViewModel(TelemetryLink link) : ObservableObject
 
         for (int i = 0; i < fresh.Count; i++)
         {
-            ShipIndicator cell = new(Localization.Localizer.T(fresh[i].LabelKey), ValueOf(fresh[i]), fresh[i].Tone);
+            ShipIndicator cell = new(Localization.Localizer.T(fresh[i].LabelKey), fresh[i].Text(Localization.Localizer.T), fresh[i].Tone);
 
             if (i == Indicators.Count)
             {
@@ -75,11 +74,4 @@ public sealed class ShipViewModel(TelemetryLink link) : ObservableObject
             Indicators.RemoveAt(Indicators.Count - 1);
         }
     }
-
-    private static string ValueOf(ShipReadout readout) => readout switch
-    {
-        { ValueKey: string key } => Localization.Localizer.T(key),
-        { Seconds: int seconds } => string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}"),
-        _ => string.Create(CultureInfo.InvariantCulture, $"{readout.Percent} %"),
-    };
 }

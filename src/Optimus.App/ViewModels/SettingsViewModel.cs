@@ -63,6 +63,8 @@ public sealed class SettingsViewModel : ObservableObject
     private bool _apiEnabled;
     private int _apiPort = 8731;
     private int _apiRate = 30;
+    private bool _tabletEnabled;
+    private bool _tabletShowShip;
     private bool _telemetryEnabled;
     private string _telemetryPassphrase = string.Empty;
     private Core.Game.ShipAlarm _mutedAlerts;
@@ -80,6 +82,8 @@ public sealed class SettingsViewModel : ObservableObject
         TestVoiceCommand = new AsyncRelayCommand(TestVoiceAsync);
         ProbeAiCommand = new AsyncRelayCommand(ProbeAiAsync, () => AiEnabled);
         RegenerateTokenCommand = new RelayCommand(RegenerateToken, () => ApiEnabled);
+        PairTabletCommand = new RelayCommand(PairTablet, () => _runtime.Tablet is not null);
+        ForgetTabletsCommand = new RelayCommand(ForgetTablets, () => _runtime.Tablets.Count > 0);
         DuplicateCopilotCommand = new AsyncRelayCommand(
             DuplicateCopilotAsync, () => !string.IsNullOrWhiteSpace(CopilotName));
         DeleteCopilotCommand = new AsyncRelayCommand(DeleteCopilotAsync, () => CanDeleteCopilot);
@@ -101,6 +105,11 @@ public sealed class SettingsViewModel : ObservableObject
 
     /// <summary>Vérifie que le fournisseur répond, sans consommer de jetons.</summary>
     public AsyncRelayCommand ProbeAiCommand { get; }
+
+    /// <summary>Affiche un code à taper sur la tablette.</summary>
+    public RelayCommand PairTabletCommand { get; }
+
+    public RelayCommand ForgetTabletsCommand { get; }
 
     /// <summary>Émet un secret neuf. L'ancien cesse aussitôt de valoir.</summary>
     public RelayCommand RegenerateTokenCommand { get; }
@@ -709,6 +718,86 @@ public sealed class SettingsViewModel : ObservableObject
     public void RefreshTelemetry()
     {
         Raise(nameof(TelemetryState));
+        RaiseTablet();
+    }
+
+    /// <summary>La page pour tablette est-elle demandée ?</summary>
+    public bool TabletEnabled
+    {
+        get => _tabletEnabled;
+        set
+        {
+            if (Track(ref _tabletEnabled, value))
+            {
+                Raise(nameof(TabletState));
+            }
+        }
+    }
+
+    /// <summary>Y montrer aussi ce que mesure le jeu ?</summary>
+    public bool TabletShowShip
+    {
+        get => _tabletShowShip;
+        set => Track(ref _tabletShowShip, value);
+    }
+
+    /// <summary>L'adresse à taper sur la tablette, ou pourquoi il n'y en a pas.</summary>
+    public string TabletState
+    {
+        get
+        {
+            if (_runtime.Tablet is not { IsRunning: true } page)
+            {
+                bool asked = _runtime.User.Tablet is { Enabled: true };
+
+                return Localization.Localizer.T(
+                    asked && TabletEnabled ? "Settings.TabletFailed"
+                    : TabletEnabled ? "Settings.TabletPending"
+                    : "Settings.TabletOff");
+            }
+
+            IReadOnlyList<string> addresses = Optimus.Infrastructure.Tablet.TabletServer.HomeAddresses();
+
+            return addresses.Count == 0
+                ? Localization.Localizer.T("Settings.TabletNoNetwork")
+                : Localization.Localizer.T("Settings.TabletOpen",
+                    string.Join("\n", addresses.Select(a => $"http://{a}:{page.Port}")));
+        }
+    }
+
+    /// <summary>Le code en cours, ou combien de tablettes sont déjà appairées.</summary>
+    public string TabletPairing => _runtime.Tablet?.Pairing.Current is string code
+        ? Localization.Localizer.T("Settings.TabletCode", $"{code[..3]} {code[3..]}")
+        : Localization.Localizer.T("Settings.TabletPaired", _runtime.Tablets.Count);
+
+    private void PairTablet()
+    {
+        _runtime.Tablet?.Pairing.Open();
+        RaiseTablet();
+    }
+
+    private void ForgetTablets()
+    {
+        try
+        {
+            _runtime.Tablets.Clear();
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            // Oubliees pour cette session, mais elles reviendraient au prochain demarrage.
+            Core.Diagnostics.DiagnosticLog.Error("tablets not forgotten on disk", e);
+            _log(Localization.Localizer.T("Settings.TabletForgetFailed"), e.Message, ActivityLevel.Warning);
+        }
+
+        RaiseTablet();
+    }
+
+    private void RaiseTablet()
+    {
+        Raise(nameof(TabletState));
+        Raise(nameof(TabletPairing));
+        PairTabletCommand.RaiseCanExecuteChanged();
+        ForgetTabletsCommand.RaiseCanExecuteChanged();
     }
 
     public bool AiEnabled
@@ -907,6 +996,10 @@ public sealed class SettingsViewModel : ObservableObject
         _apiPort = api.Port;
         _apiRate = api.ExecutionsPerMinute;
 
+        Core.Tablet.TabletSettings tablet = _runtime.User.Tablet ?? Core.Tablet.TabletSettings.Disabled;
+        _tabletEnabled = tablet.Enabled;
+        _tabletShowShip = tablet.ShowShip;
+
         Core.Game.TelemetrySettings telemetry =
             _runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled;
 
@@ -992,6 +1085,11 @@ public sealed class SettingsViewModel : ObservableObject
             (_runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled).Port,
             _mutedAlerts));
 
+        SettingsWriter.SaveTablet(_runtime.ProfilePath, new Core.Tablet.TabletSettings(
+            TabletEnabled,
+            (_runtime.User.Tablet ?? Core.Tablet.TabletSettings.Disabled).Port,
+            TabletShowShip));
+
         SettingsWriter.SaveAi(_runtime.ProfilePath, new AiSettings(
             AiEnabled, AiProvider.Trim(), AiEndpoint.Trim(), AiModel.Trim(), Math.Max(1, AiBudget)));
 
@@ -1003,6 +1101,7 @@ public sealed class SettingsViewModel : ObservableObject
 
         await _runtime.ApplyApiSettingsAsync().ConfigureAwait(true);
         await _runtime.ApplyTelemetrySettingsAsync().ConfigureAwait(true);
+        await _runtime.ApplyTabletSettingsAsync().ConfigureAwait(true);
 
         IsDirty = false;
         RaiseAll();
@@ -1346,6 +1445,7 @@ public sealed class SettingsViewModel : ObservableObject
             nameof(ApiTokenSecret), nameof(ApiState), nameof(ApiExplanation),
             nameof(TelemetryEnabled), nameof(TelemetryPassphrase), nameof(TelemetryState),
             nameof(TelemetryExplanation),
+            nameof(TabletEnabled), nameof(TabletShowShip), nameof(TabletState), nameof(TabletPairing),
             nameof(AlertMissile), nameof(AlertShields), nameof(AlertHull),
             nameof(AlertOxygen), nameof(AlertHydrogen), nameof(AlertQuantum),
             nameof(AiEnabled), nameof(AiProvider), nameof(AiEndpoint), nameof(AiModel),

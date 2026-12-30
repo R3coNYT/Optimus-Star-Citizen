@@ -610,6 +610,34 @@
       reprend donc le gabarit, en conservant le GridViewRowPresenter sans lequel les colonnes ne
       s'afficheraient plus du tout.
     -->
+    <!-- L'etoile d'un favori. Pleine ou creuse : la couleur seule ne se verrait pas de tous. -->
+    <Style x:Key="Star" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{StaticResource TextMuted}" />
+      <Setter Property="Content" Value="&#x2606;" />
+      <Setter Property="ToolTip" Value="{DynamicResource Shop.Follow}" />
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Shop.Follow}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border Background="Transparent" Padding="2,1">
+              <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                         FontFamily="Segoe UI Symbol" FontSize="17" HorizontalAlignment="Center" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Accent}" />
+        </Trigger>
+        <Trigger Property="IsChecked" Value="True">
+          <Setter Property="Content" Value="&#x2605;" />
+          <Setter Property="Foreground" Value="{StaticResource Warn}" />
+          <Setter Property="ToolTip" Value="{DynamicResource Shop.Unfollow}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
     <Style x:Key="GridRow" TargetType="ListViewItem">
       <Setter Property="Foreground" Value="{StaticResource Text}" />
       <Setter Property="FontFamily" Value="{StaticResource Face}" />

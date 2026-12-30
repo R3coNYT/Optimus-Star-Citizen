@@ -282,7 +282,7 @@
   <sys:String x:Key="Settings.AlertHydrogen">Hydrogène à 20 %</sys:String>
   <sys:String x:Key="Settings.AlertQuantum">Carburant quantum à 20 %</sys:String>
   <sys:String x:Key="Settings.TelemetryHowTo">Dans le jeu : Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. La phrase de passe s'affiche juste en dessous. Elle est chiffrée au compte Windows courant, jamais écrite dans vos profils.</sys:String>
-  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus demande son état au jeu au lieu de le supposer : feux, portes, alimentation, boucliers, carburant, mode principal, ainsi que votre position, votre santé, votre oxygène et votre contrat suivi. « Éteins les lumières » sait alors si elles sont allumées, même si vous les avez commutées au clavier. Ne lit rien d'autre, n'envoie rien, et ne sort pas de cette machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus demande son état au jeu au lieu de le supposer : feux, portes, alimentation, boucliers, carburant, mode principal, ainsi que votre position, votre santé, votre oxygène et votre contrat suivi. « Éteins les lumières » sait alors si elles sont allumées, même si vous les avez commutées au clavier. Ne lit rien d'autre, n'envoie rien, et ne sort pas de cette machine, sauf vers votre tablette si vous cochez sa case plus bas.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffExplanation">Éteinte. Optimus suppose l'état des bascules d'après celles qu'il a lui-même commutées — exactement comme il l'a toujours fait. Rien à installer, rien à configurer dans le jeu. À activer pour troquer ces suppositions contre des mesures.</sys:String>
   <sys:String x:Key="Settings.TelemetryOff">Éteinte.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffPendingSave">Éteinte. Enregistrez pour la démarrer.</sys:String>
@@ -490,6 +490,11 @@
 
   <sys:String x:Key="Shop.Title">Boutique</sys:String>
   <sys:String x:Key="Shop.Search">Cherchez un objet, un vaisseau ou une marchandise : « p4 ar », « cutlass »…</sys:String>
+  <sys:String x:Key="Shop.Favorites">★ Favoris ({0})</sys:String>
+  <sys:String x:Key="Shop.FavoritesHint">Ne montrer que vos favoris, avec l'endroit où chacun est le moins cher</sys:String>
+  <sys:String x:Key="Shop.NoFavorite">Aucun favori. Cliquez sur l'étoile d'un article pour le retrouver ici.</sys:String>
+  <sys:String x:Key="Shop.Follow">Ajouter aux favoris</sys:String>
+  <sys:String x:Key="Shop.Unfollow">Retirer des favoris</sys:String>
   <sys:String x:Key="Shop.KindAll">Tout</sys:String>
   <sys:String x:Key="Shop.KindItem">Objet</sys:String>
   <sys:String x:Key="Shop.KindVehicle">Vaisseau</sys:String>
@@ -518,4 +523,59 @@
   <sys:String x:Key="Shop.Today">aujourd'hui</sys:String>
   <sys:String x:Key="Shop.DaysAgo">il y a {0} j</sys:String>
   <sys:String x:Key="Shop.Source">Prix en aUEC, relevés par des joueurs et publiés par UEX (uexcorp.space). Ils peuvent être faux ou dépassés.</sys:String>
+
+  <!-- La page pour tablette. -->
+  <sys:String x:Key="Tablet.TabShip">Vaisseau</sys:String>
+  <sys:String x:Key="Tablet.TabButtons">Commandes</sys:String>
+  <sys:String x:Key="Tablet.TabShop">Favoris</sys:String>
+  <sys:String x:Key="Tablet.Stop">Arrêt d'urgence</sys:String>
+  <sys:String x:Key="Tablet.Stopped">Arrêt d'urgence actif. Il se lève sur le PC.</sys:String>
+  <sys:String x:Key="Tablet.Simulation">Mode simulation : aucune touche n'est envoyée.</sys:String>
+  <sys:String x:Key="Tablet.Lost">Optimus ne répond pas. Nouvel essai…</sys:String>
+  <sys:String x:Key="Tablet.Refused">Optimus n'a pas pu faire ça.</sys:String>
+  <sys:String x:Key="Tablet.NoGame">Star Citizen n'est pas lancé.</sys:String>
+  <sys:String x:Key="Tablet.GameBehind">Star Citizen n'est pas au premier plan sur le PC.</sys:String>
+  <sys:String x:Key="Tablet.TooFast">Trop rapide : réessayez dans un instant.</sys:String>
+  <sys:String x:Key="Tablet.PairTitle">Appairer cette tablette</sys:String>
+  <sys:String x:Key="Tablet.PairHow">Sur le PC, ouvrez Optimus ▸ Réglages ▸ Page pour tablette, puis cliquez sur « Appairer une tablette ».</sys:String>
+  <sys:String x:Key="Tablet.PairCode">Code à six chiffres</sys:String>
+  <sys:String x:Key="Tablet.PairButton">Appairer</sys:String>
+  <sys:String x:Key="Tablet.PairWrong">Code refusé. Vérifiez-le, ou demandez-en un nouveau sur le PC.</sys:String>
+  <sys:String x:Key="Tablet.NoButton">Aucune commande n'a de touche. Assignez-les dans l'onglet Touches d'Optimus.</sys:String>
+  <sys:String x:Key="Tablet.NoFavorite">Aucun favori. Ajoutez-en dans l'onglet Boutique d'Optimus, avec l'étoile.</sys:String>
+  <sys:String x:Key="Tablet.NotSold">Aucun point de vente connu</sys:String>
+  <sys:String x:Key="Tablet.NoShip">Le jeu n'envoie rien pour l'instant.</sys:String>
+  <sys:String x:Key="Tablet.OnFoot">Vous êtes à pied.</sys:String>
+  <sys:String x:Key="Tablet.Group.power">Énergie</sys:String>
+  <sys:String x:Key="Tablet.Group.shields">Boucliers</sys:String>
+  <sys:String x:Key="Tablet.Group.weapons">Armes</sys:String>
+  <sys:String x:Key="Tablet.Group.ship">Vaisseau</sys:String>
+  <sys:String x:Key="Tablet.Group.landing">Atterrissage</sys:String>
+  <sys:String x:Key="Tablet.Group.flight">Vol</sys:String>
+  <sys:String x:Key="Tablet.Group.navigation">Navigation</sys:String>
+  <sys:String x:Key="Tablet.Group.quantum">Quantum</sys:String>
+  <sys:String x:Key="Tablet.Group.combat">Combat</sys:String>
+  <sys:String x:Key="Tablet.Group.targeting">Ciblage</sys:String>
+  <sys:String x:Key="Tablet.Group.scanning">Scan</sys:String>
+  <sys:String x:Key="Tablet.Group.mining">Minage</sys:String>
+  <sys:String x:Key="Tablet.Group.salvage">Récupération</sys:String>
+  <sys:String x:Key="Tablet.Group.camera">Vue</sys:String>
+  <sys:String x:Key="Tablet.Group.communication">Communication</sys:String>
+  <sys:String x:Key="Tablet.Group.immersion">Divers</sys:String>
+  <sys:String x:Key="Tablet.Group.macro">Macros</sys:String>
+  <sys:String x:Key="Settings.TABLETTE">PAGE POUR TABLETTE</sys:String>
+  <sys:String x:Key="Settings.TabletUse">Ouvrir Optimus à une tablette de la maison</sys:String>
+  <sys:String x:Key="Settings.TabletExplanation">Des boutons tactiles et vos favoris de la Boutique, dans le navigateur de la tablette. Elle doit être sur le même réseau que ce PC, et appairée une fois par un code. Les commandes dangereuses n'y figurent pas. La liaison n'est pas chiffrée : à réserver au réseau de la maison, jamais à un Wi-Fi public.</sys:String>
+  <sys:String x:Key="Settings.TabletShowShip">Y montrer aussi l'état du vaisseau</sys:String>
+  <sys:String x:Key="Settings.TabletShowShipHint">Demande la télémétrie du jeu. Sa licence veut que ces données restent sur votre appareil et ses « périphériques locaux connectés ». Une tablette sur votre réseau semble en être un, mais ce n'est pas écrit noir sur blanc : c'est pourquoi cette case est à part.</sys:String>
+  <sys:String x:Key="Settings.TabletOff">Fermée. Rien n'écoute sur le réseau.</sys:String>
+  <sys:String x:Key="Settings.TabletPending">Fermée. Enregistrez pour l'ouvrir. Windows demandera peut-être d'autoriser Optimus : acceptez pour les réseaux privés.</sys:String>
+  <sys:String x:Key="Settings.TabletFailed">La page n'a pas pu s'ouvrir : un autre programme occupe sans doute son port.</sys:String>
+  <sys:String x:Key="Settings.TabletNoNetwork">Ouverte, mais ce PC n'est relié à aucun réseau.</sys:String>
+  <sys:String x:Key="Settings.TabletOpen" xml:space="preserve">Sur la tablette, ouvrez :&#10;{0}</sys:String>
+  <sys:String x:Key="Settings.TabletPair">Appairer une tablette</sys:String>
+  <sys:String x:Key="Settings.TabletForget">Oublier les tablettes</sys:String>
+  <sys:String x:Key="Settings.TabletCode">Code à taper sur la tablette : {0} (valable cinq minutes, une seule fois)</sys:String>
+  <sys:String x:Key="Settings.TabletPaired">Tablettes appairées : {0}</sys:String>
+  <sys:String x:Key="Settings.TabletForgetFailed">Tablettes oubliées pour cette session seulement</sys:String>
 </ResourceDictionary>

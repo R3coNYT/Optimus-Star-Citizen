@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Optimus.Core.Game;
 
 /// <summary>Ce que la couleur d'un indicateur veut dire. Une couleur, un sens.</summary>
@@ -135,6 +137,14 @@ public sealed record ShipReadout(
             }
         }
     }
+
+    /// <summary>La valeur telle qu'elle se lit, au Cockpit comme sur la tablette.</summary>
+    public string Text(Func<string, string> translate) => this switch
+    {
+        { ValueKey: string key } => translate(key),
+        { Seconds: int seconds } => string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"{Percent} %"),
+    };
 
     /// <summary>
     /// L'hydrogène, ou <c>null</c> si le véhicule n'a pas de réservoir : le jeu rend alors zéro, ce

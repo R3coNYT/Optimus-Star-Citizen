@@ -26,6 +26,11 @@ public enum ShopKind
 public sealed record ShopOffer(
     long? Buy, long? Sell, string Shop, string Place, string System, DateTimeOffset ReportedAt)
 {
+    /// <summary>Au-delà, le jeu a pu changer ses prix : l'âge s'affiche en alerte.</summary>
+    public const int OldAfterDays = 30;
+
+    public int AgeInDays(DateTimeOffset now) => Math.Max(0, (int)(now - ReportedAt).TotalDays);
+
     /// <summary>
     /// Le lieu suivi de son système. Les portes de saut portent déjà le leur dans leur nom —
     /// « Pyro Gateway (Stanton) » — et l'écrire deux fois ferait croire à deux endroits.

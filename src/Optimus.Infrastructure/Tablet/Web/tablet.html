@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#05090e">
+<title>Optimus</title>
+<link rel="stylesheet" href="/tablet.css">
+<script src="/tablet.js" defer></script>
+</head>
+<body data-view="wait" data-tab="buttons">
+
+<header>
+  <h1>OPTIMUS</h1>
+  <p id="mode" role="status"></p>
+  <button id="stop" type="button" data-t="Stop"></button>
+</header>
+
+<main id="pair">
+  <form id="pair-form">
+    <h2 data-t="PairTitle"></h2>
+    <p data-t="PairHow"></p>
+    <label for="code" data-t="PairCode"></label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+    <button type="submit" data-t="PairButton"></button>
+    <p id="pair-error" class="bad" role="alert"></p>
+  </form>
+</main>
+
+<main id="panel">
+  <nav>
+    <button type="button" data-open="ship" data-t="TabShip"></button>
+    <button type="button" data-open="buttons" data-t="TabButtons"></button>
+    <button type="button" data-open="shop" data-t="TabShop"></button>
+  </nav>
+  <section id="ship">
+    <h2 id="ship-name"></h2>
+    <p id="ship-note" class="muted"></p>
+    <div id="readings"></div>
+  </section>
+  <section id="buttons"></section>
+  <section id="shop"></section>
+</main>
+
+<p id="toast" role="alert"></p>
+</body>
+</html>

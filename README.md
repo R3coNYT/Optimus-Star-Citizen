@@ -142,6 +142,10 @@ Speech recognition, intent resolution and key injection all run on your machine.
 default, and so is the daily price update; leave both off and press nothing in the Shop tab, and
 Optimus never opens a connection to the internet while running.
 
+One page can be **reached from** your home network: the tablet page, off unless *you* open it in
+Settings. It only answers private addresses and tablets you paired with a code, and it is not
+encrypted, so keep it to a network you trust.
+
 The price request carries no key, no identity and nothing about what you look for: Optimus downloads
 the whole lists and searches them on your machine. Like any web server, UEX sees your IP address.
 

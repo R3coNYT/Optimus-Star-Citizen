@@ -2,6 +2,8 @@
 using Optimus.Core.Ai;
 using Optimus.Core.Api;
 using Optimus.Core.Speech;
+using Optimus.Core.Tablet;
+using Optimus.Infrastructure.Tablet;
 using Optimus.Infrastructure.Ai;
 using Optimus.Infrastructure.Api;
 using Optimus.Core.Bindings;
@@ -183,6 +185,14 @@ public sealed class OptimusRuntime : IAsyncDisposable
     /// le pilote pourrait s'y adresser.
     /// </summary>
     public LocalApiServer? Api { get; private set; }
+
+    /// <summary>La page pour tablette, ou <c>null</c> tant qu'elle n'est pas demandée.</summary>
+    public TabletServer? Tablet { get; private set; }
+
+    public PairedTablets Tablets { get; } = new();
+
+    /// <summary>Les mots de l'interface, pour la tablette. L'écran les fournit ; ce moteur n'en a pas.</summary>
+    public Func<string, string> Translate { get; set; } = key => key;
 
     /// <summary>Jetons d'accès en vigueur. Vide tant que l'API n'a jamais été activée.</summary>
     public IReadOnlyList<ApiToken> ApiTokens { get; private set; } = [];
@@ -1316,6 +1326,32 @@ public sealed class OptimusRuntime : IAsyncDisposable
         StateChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Ouvre ou ferme la page pour tablette. Déjà ouverte au bon endroit, elle le reste : enregistrer
+    /// un réglage sans rapport ne doit pas couper la tablette du pilote.
+    /// </summary>
+    public async Task ApplyTabletSettingsAsync()
+    {
+        TabletSettings settings = User.Tablet ?? TabletSettings.Disabled;
+
+        if (settings.Enabled && Tablet is { IsRunning: true } open && open.Port == settings.Port)
+        {
+            return;
+        }
+
+        if (Tablet is not null)
+        {
+            await Tablet.DisposeAsync().ConfigureAwait(false);
+            Tablet = null;
+        }
+
+        if (settings.Enabled)
+        {
+            TabletServer server = new(new RuntimeTabletHost(this, key => Translate(key)), Tablets, settings.Port);
+            Tablet = server.Start() ? server : null;
+        }
+    }
+
     public async Task ApplyApiSettingsAsync()
     {
         ApiSettings settings = User.Api ?? ApiSettings.Disabled;
@@ -1597,6 +1633,12 @@ public sealed class OptimusRuntime : IAsyncDisposable
         {
             await Api.DisposeAsync().ConfigureAwait(false);
             Api = null;
+        }
+
+        if (Tablet is not null)
+        {
+            await Tablet.DisposeAsync().ConfigureAwait(false);
+            Tablet = null;
         }
 
         Telemetry.Changed -= OnShipSeen;

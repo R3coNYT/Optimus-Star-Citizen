@@ -34,7 +34,8 @@ public sealed record UserProfile(
     Api.ApiSettings? Api = null,
     Speech.WhisperSettings? Whisper = null,
     Game.TelemetrySettings? Telemetry = null,
-    Shop.ShopSettings? Shop = null)
+    Shop.ShopSettings? Shop = null,
+    Tablet.TabletSettings? Tablet = null)
 {
     public static UserProfile Default { get; } =
         new("default", "Pilote", "optimus", VoiceInputSettings.Default);
@@ -95,7 +96,8 @@ public static class ProfileLoader
             ReadApi(root),
             ReadWhisper(root),
             ReadTelemetry(root),
-            new Shop.ShopSettings(GetBool(root, "shop", "daily_update") ?? false));
+            new Shop.ShopSettings(GetBool(root, "shop", "daily_update") ?? false),
+            ReadTablet(root));
 
         return new LoadResult<UserProfile>(profile, issues);
     }
@@ -177,6 +179,16 @@ public static class ProfileLoader
 
         return muted;
     }
+
+    private static Tablet.TabletSettings ReadTablet(JsonElement root) =>
+        !root.TryGetProperty("tablet", out JsonElement tablet) || tablet.ValueKind != JsonValueKind.Object
+            ? Tablet.TabletSettings.Disabled
+            : new Tablet.TabletSettings(
+                GetBool(tablet, "enabled") ?? false,
+                GetInt(tablet, "port") is int port and >= 1024 and <= 65535
+                    ? port
+                    : Tablet.TabletSettings.Disabled.Port,
+                GetBool(tablet, "show_ship") ?? false);
 
     private static Api.ApiSettings ReadApi(JsonElement root)
     {

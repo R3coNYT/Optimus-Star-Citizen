@@ -172,6 +172,22 @@ public static class SettingsWriter
         });
     }
 
+    /// <summary>Écrit les réglages de la page pour tablette. Les tablettes appairées n'y figurent pas.</summary>
+    public static void SaveTablet(string profilePath, Tablet.TabletSettings settings)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(profilePath);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        Patch(profilePath, root =>
+        {
+            JsonObject tablet = Section(root, "tablet");
+
+            tablet["enabled"] = settings.Enabled;
+            tablet["port"] = settings.Port;
+            tablet["show_ship"] = settings.ShowShip;
+        });
+    }
+
     /// <summary>Écrit les réglages de la boutique.</summary>
     public static void SaveShop(string profilePath, Shop.ShopSettings settings)
     {

@@ -222,6 +222,9 @@ with the age of each report (highlighted past 30 days).
   `%APPDATA%\Optimus\shop\catalog.json` and work offline. The daily update is off by default, and
   runs when the tab opens, never at startup.
 - **An outage never costs the prices already loaded.**
+- **Favourites**: a star on each article, and a box that shows only those, each with the place where it
+  is cheapest. They live in `%APPDATA%\Optimus\shop\favorites.json`, survive price updates, and an
+  article no longer sold stays listed without a price.
 - **Forgiving search**: hyphens, accents and word order do not matter (“p4 ar” finds “P4-AR”).
 
 Source: the public lists of [UEX](https://uexcorp.space/api/documentation/), reported by players, no
@@ -244,6 +247,19 @@ double-click to get closer or step back; the search on the right goes to any pla
   tab is open. Closed, it costs nothing next to a running game.
 - The surfaces are painted by Optimus from one tint. No artwork from the game.
 - Shops known at the chosen place are listed when the Shop tab's prices have been loaded.
+
+### 15. TABLET PAGE — *Optimus under a finger, away from the keyboard*
+
+Opened from Settings, off by default, and paired once with a code. In the tablet's own browser:
+
+- **Commands**: one large button per command that has a key, grouped as in the catalogue. Dangerous
+  commands have none, even through a macro. A refusal says why (“Star Citizen is not in front”).
+- **Favourites**: the Shop's starred articles with the cheapest places, from the prices already on the PC.
+- **Ship**: the Cockpit's readings, only if its separate box is ticked and telemetry is on. The
+  buttons of switched-on systems then light up.
+- **Emergency stop**, always visible. It is lifted on the PC only.
+
+How it is protected: `docs/12`, 12.1 bis.
 
 Source: [VerseTime](https://github.com/dydrmr/VerseTime) (GPL-3.0) for Stanton, Pyro and the day/night
 method; a few names and positions, Nyx above all, read in the game data published by the

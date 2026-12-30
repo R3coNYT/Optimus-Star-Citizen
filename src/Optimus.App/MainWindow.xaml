@@ -408,6 +408,7 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="200" />
               <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox Grid.Column="0" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
                      ToolTip="{DynamicResource Shop.Search}" />
@@ -432,7 +433,10 @@
               <ComboBoxItem Content="{DynamicResource Shop.KindRentals}" />
               <ComboBoxItem Content="{DynamicResource Shop.KindCommodities}" />
             </ComboBox>
-            <Button Grid.Column="2" Margin="8,0,0,0" Command="{Binding UpdateCommand}"
+            <CheckBox Grid.Column="2" Margin="12,0,4,0" VerticalAlignment="Center"
+                      IsChecked="{Binding OnlyFavorites}" Content="{Binding FavoritesLabel}"
+                      ToolTip="{DynamicResource Shop.FavoritesHint}" />
+            <Button Grid.Column="3" Margin="8,0,0,0" Command="{Binding UpdateCommand}"
                     Content="{Binding UpdateLabel}" />
           </Grid>
 
@@ -457,18 +461,25 @@
                       ItemContainerStyle="{StaticResource GridRow}">
               <ListView.View>
                 <GridView>
-                  <GridViewColumn Header="{DynamicResource Shop.ARTICLE}" Width="190">
+                  <GridViewColumn Width="34">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <ToggleButton IsChecked="{Binding IsFavorite}" Style="{StaticResource Star}" />
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="{DynamicResource Shop.ARTICLE}" Width="175">
                     <GridViewColumn.CellTemplate>
                       <DataTemplate>
                         <StackPanel>
                           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
-                          <TextBlock Text="{Binding Category}" FontSize="10" TextTrimming="CharacterEllipsis"
-                                     Foreground="{StaticResource TextMuted}" />
+                          <TextBlock Text="{Binding Detail}" FontSize="10" TextTrimming="CharacterEllipsis"
+                                     Foreground="{StaticResource TextMuted}" ToolTip="{Binding Detail}" />
                         </StackPanel>
                       </DataTemplate>
                     </GridViewColumn.CellTemplate>
                   </GridViewColumn>
-                  <GridViewColumn Header="{DynamicResource Shop.DES}" Width="105" DisplayMemberBinding="{Binding Price}" />
+                  <GridViewColumn Header="{DynamicResource Shop.DES}" Width="95" DisplayMemberBinding="{Binding Price}" />
                 </GridView>
               </ListView.View>
             </ListView>
@@ -1166,6 +1177,25 @@
                     </StackPanel>
                     <TextBlock Text="{Binding TelemetryState}" Style="{StaticResource Hint}"
                                Foreground="{StaticResource Accent}" />
+                  </StackPanel>
+                </ContentControl>
+
+                <ContentControl Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.TABLETTE}" Style="{StaticResource Label}" />
+                    <CheckBox IsChecked="{Binding TabletEnabled}" Content="{DynamicResource Settings.TabletUse}" />
+                    <TextBlock Text="{DynamicResource Settings.TabletExplanation}" Style="{StaticResource Hint}" />
+                    <CheckBox IsChecked="{Binding TabletShowShip}" IsEnabled="{Binding TabletEnabled}" Margin="0,10,0,0"
+                              Content="{DynamicResource Settings.TabletShowShip}" />
+                    <TextBlock Text="{DynamicResource Settings.TabletShowShipHint}" Style="{StaticResource Hint}" />
+                    <TextBlock Text="{Binding TabletState}" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                               Foreground="{StaticResource Accent}" />
+                    <WrapPanel Margin="0,12,0,0">
+                      <Button Content="{DynamicResource Settings.TabletPair}" Command="{Binding PairTabletCommand}" />
+                      <Button Content="{DynamicResource Settings.TabletForget}" Command="{Binding ForgetTabletsCommand}"
+                              Margin="8,0,0,0" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding TabletPairing}" Margin="0,8,0,0" TextWrapping="Wrap" />
                   </StackPanel>
                 </ContentControl>
 

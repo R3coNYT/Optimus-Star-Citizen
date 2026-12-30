@@ -58,6 +58,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- La page de la tablette voyage dans la DLL : aucun fichier a poser, ni a retrouver. -->
+    <EmbeddedResource Include="Tablet\Web\*.*" LogicalName="tablet/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!--
       Le plafond d'executions est un controle de surete : sa fenetre glissante merite d'etre
       eprouvee, et l'ouvrir aux essais coute moins qu'une classe publique qui n'a rien a faire

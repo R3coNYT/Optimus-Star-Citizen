@@ -128,6 +128,7 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
     {
         _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
         _dispatcher = Dispatcher.CurrentDispatcher;
+        _runtime.Translate = Localization.Localizer.T;
 
         // Tout ce que ce modele compose en C# est perime quand la langue change. « null »
         // veut dire « toutes les proprietes » pour WPF : c'est exactement ce qu'on a a dire,
@@ -436,6 +437,8 @@ public sealed class MainViewModel : ObservableObject, IAsyncDisposable
         _runtime.ApplyWhisperSettings();
 
         await _runtime.ApplyApiSettingsAsync().ConfigureAwait(true);
+
+        await _runtime.ApplyTabletSettingsAsync().ConfigureAwait(true);
 
         // Le lien de telemetrie se leve en meme temps. S'il est eteint - le defaut - cet appel ne
         // fait rien du tout : c'est le point entier de l'optionalite.

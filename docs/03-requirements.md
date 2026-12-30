@@ -140,7 +140,7 @@ Every requirement carries a stable identifier, a priority (**M** = MVP v0.1, **1
 | RT-04 | STT/TTS/LLM providers behind interfaces; discovered through configuration, not through a `switch` in the core. |
 | RT-05 | User configuration in **text files** (JSON/YAML) suitable for version control + SQLite for runtime data (history, stats, cache). |
 | RT-06 | Every persisted piece of data carries a schema number and a tested **migration**. |
-| RT-07 | The local API binds to `127.0.0.1` only, never `0.0.0.0`. |
+| RT-07 | The local API binds to `127.0.0.1` only, never `0.0.0.0`. Only the tablet page, off by default and paired by code, listens on the home network (12.1 bis). |
 | RT-08 | Structured logging correlated end to end by `trace_id` (one sentence = one trace). |
 | RT-09 | The core (`Optimus.Core`) references **neither** the UI **nor** Windows: testable in a console and in CI. |
 | RT-10 | Plugins isolated (dedicated load context, declared permissions, unloadable). |

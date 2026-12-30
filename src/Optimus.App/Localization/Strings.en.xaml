@@ -286,7 +286,7 @@
   <sys:String x:Key="Settings.AlertHydrogen">Hydrogen at 20%</sys:String>
   <sys:String x:Key="Settings.AlertQuantum">Quantum fuel at 20%</sys:String>
   <sys:String x:Key="Settings.TelemetryHowTo">In the game: Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. The passphrase appears just below it. It is encrypted to the current Windows account, never written into your profiles.</sys:String>
-  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, fuel, master mode, along with your position, your health, your oxygen and your tracked contract. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, fuel, master mode, along with your position, your health, your oxygen and your tracked contract. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine, except to your tablet if you tick its box below.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffExplanation">Off. Optimus assumes toggle states from the ones it switched itself — exactly as it always has. Nothing to install, nothing to set up in the game. Turn it on to trade those assumptions for measurements.</sys:String>
   <sys:String x:Key="Settings.TelemetryOff">Off.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffPendingSave">Off. Save to start it.</sys:String>
@@ -494,6 +494,11 @@
 
   <sys:String x:Key="Shop.Title">Shop</sys:String>
   <sys:String x:Key="Shop.Search">Look for an item, a ship or a commodity: “p4 ar”, “cutlass”…</sys:String>
+  <sys:String x:Key="Shop.Favorites">★ Favourites ({0})</sys:String>
+  <sys:String x:Key="Shop.FavoritesHint">Show only your favourites, with where each one is cheapest</sys:String>
+  <sys:String x:Key="Shop.NoFavorite">No favourites yet. Click an article's star to find it here.</sys:String>
+  <sys:String x:Key="Shop.Follow">Add to favourites</sys:String>
+  <sys:String x:Key="Shop.Unfollow">Remove from favourites</sys:String>
   <sys:String x:Key="Shop.KindAll">Everything</sys:String>
   <sys:String x:Key="Shop.KindItem">Item</sys:String>
   <sys:String x:Key="Shop.KindVehicle">Ship</sys:String>
@@ -522,4 +527,59 @@
   <sys:String x:Key="Shop.Today">today</sys:String>
   <sys:String x:Key="Shop.DaysAgo">{0} d ago</sys:String>
   <sys:String x:Key="Shop.Source">Prices in aUEC, reported by players and published by UEX (uexcorp.space). They can be wrong or out of date.</sys:String>
+
+  <!-- La page pour tablette. -->
+  <sys:String x:Key="Tablet.TabShip">Ship</sys:String>
+  <sys:String x:Key="Tablet.TabButtons">Commands</sys:String>
+  <sys:String x:Key="Tablet.TabShop">Favourites</sys:String>
+  <sys:String x:Key="Tablet.Stop">Emergency stop</sys:String>
+  <sys:String x:Key="Tablet.Stopped">Emergency stop is on. Lift it on the PC.</sys:String>
+  <sys:String x:Key="Tablet.Simulation">Simulation mode: no key is sent.</sys:String>
+  <sys:String x:Key="Tablet.Lost">Optimus is not answering. Trying again…</sys:String>
+  <sys:String x:Key="Tablet.Refused">Optimus could not do that.</sys:String>
+  <sys:String x:Key="Tablet.NoGame">Star Citizen is not running.</sys:String>
+  <sys:String x:Key="Tablet.GameBehind">Star Citizen is not in front on the PC.</sys:String>
+  <sys:String x:Key="Tablet.TooFast">Too fast: try again in a moment.</sys:String>
+  <sys:String x:Key="Tablet.PairTitle">Pair this tablet</sys:String>
+  <sys:String x:Key="Tablet.PairHow">On the PC, open Optimus ▸ Settings ▸ Tablet page, then click “Pair a tablet”.</sys:String>
+  <sys:String x:Key="Tablet.PairCode">Six-digit code</sys:String>
+  <sys:String x:Key="Tablet.PairButton">Pair</sys:String>
+  <sys:String x:Key="Tablet.PairWrong">Code refused. Check it, or ask for a new one on the PC.</sys:String>
+  <sys:String x:Key="Tablet.NoButton">No command has a key yet. Assign them in Optimus's Keys tab.</sys:String>
+  <sys:String x:Key="Tablet.NoFavorite">No favourites yet. Add some in Optimus's Shop tab, with the star.</sys:String>
+  <sys:String x:Key="Tablet.NotSold">No known shop</sys:String>
+  <sys:String x:Key="Tablet.NoShip">The game is sending nothing for now.</sys:String>
+  <sys:String x:Key="Tablet.OnFoot">You are on foot.</sys:String>
+  <sys:String x:Key="Tablet.Group.power">Power</sys:String>
+  <sys:String x:Key="Tablet.Group.shields">Shields</sys:String>
+  <sys:String x:Key="Tablet.Group.weapons">Weapons</sys:String>
+  <sys:String x:Key="Tablet.Group.ship">Ship</sys:String>
+  <sys:String x:Key="Tablet.Group.landing">Landing</sys:String>
+  <sys:String x:Key="Tablet.Group.flight">Flight</sys:String>
+  <sys:String x:Key="Tablet.Group.navigation">Navigation</sys:String>
+  <sys:String x:Key="Tablet.Group.quantum">Quantum</sys:String>
+  <sys:String x:Key="Tablet.Group.combat">Combat</sys:String>
+  <sys:String x:Key="Tablet.Group.targeting">Targeting</sys:String>
+  <sys:String x:Key="Tablet.Group.scanning">Scanning</sys:String>
+  <sys:String x:Key="Tablet.Group.mining">Mining</sys:String>
+  <sys:String x:Key="Tablet.Group.salvage">Salvage</sys:String>
+  <sys:String x:Key="Tablet.Group.camera">Camera</sys:String>
+  <sys:String x:Key="Tablet.Group.communication">Communication</sys:String>
+  <sys:String x:Key="Tablet.Group.immersion">Miscellaneous</sys:String>
+  <sys:String x:Key="Tablet.Group.macro">Macros</sys:String>
+  <sys:String x:Key="Settings.TABLETTE">TABLET PAGE</sys:String>
+  <sys:String x:Key="Settings.TabletUse">Open Optimus to a tablet at home</sys:String>
+  <sys:String x:Key="Settings.TabletExplanation">Touch buttons and your Shop favourites, in the tablet's browser. It must be on the same network as this PC, and paired once with a code. Dangerous commands are not there. The link is not encrypted: keep it to your home network, never a public Wi-Fi.</sys:String>
+  <sys:String x:Key="Settings.TabletShowShip">Also show the ship's state there</sys:String>
+  <sys:String x:Key="Settings.TabletShowShipHint">Needs game telemetry. Its licence wants this data kept on your device and its “connected local peripherals”. A tablet on your network seems to be one, but it is not spelled out: that is why this box is separate.</sys:String>
+  <sys:String x:Key="Settings.TabletOff">Closed. Nothing listens on the network.</sys:String>
+  <sys:String x:Key="Settings.TabletPending">Closed. Save to open it. Windows may ask to allow Optimus: accept for private networks.</sys:String>
+  <sys:String x:Key="Settings.TabletFailed">The page could not open: another program is probably using its port.</sys:String>
+  <sys:String x:Key="Settings.TabletNoNetwork">Open, but this PC is not connected to any network.</sys:String>
+  <sys:String x:Key="Settings.TabletOpen" xml:space="preserve">On the tablet, open:&#10;{0}</sys:String>
+  <sys:String x:Key="Settings.TabletPair">Pair a tablet</sys:String>
+  <sys:String x:Key="Settings.TabletForget">Forget the tablets</sys:String>
+  <sys:String x:Key="Settings.TabletCode">Code to type on the tablet: {0} (valid for five minutes, once)</sys:String>
+  <sys:String x:Key="Settings.TabletPaired">Paired tablets: {0}</sys:String>
+  <sys:String x:Key="Settings.TabletForgetFailed">Tablets forgotten for this session only</sys:String>
 </ResourceDictionary>
