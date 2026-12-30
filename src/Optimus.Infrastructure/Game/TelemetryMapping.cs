@@ -32,7 +32,12 @@ internal static class TelemetryMapping
         // honnete que de rendre un vaisseau dont tous les champs seraient faux.
         if (!inGame || frame.Vehicle?.State is not VehicleState vehicle)
         {
-            return ShipSnapshot.Nothing with { InGame = inGame, Location = inGame ? Where(frame) : null };
+            return ShipSnapshot.Nothing with
+            {
+                InGame = inGame,
+                Location = inGame ? Where(frame) : null,
+                Oxygen = inGame ? Breath(frame) : null,
+            };
         }
 
         VehiclePowerState? power = vehicle.Power;
@@ -81,8 +86,17 @@ internal static class TelemetryMapping
                 ? new ShipAlerts(
                     Lit(lamps.Pwr), Lit(lamps.Wpn), Lit(lamps.Thr), Lit(lamps.Shld),
                     Lit(lamps.Cool), Lit(lamps.Qdrv), Lit(lamps.Radr), Lit(lamps.Misl))
-                : default);
+                : default,
+            HydrogenFuel: vehicle.Flight?.Instruments is { } gauges ? MathF.Round(gauges.HydrogenFuel, 2) : null,
+            QuantumFuel: vehicle.Flight?.Instruments is { HasQuantumFuel: true } tank
+                ? MathF.Round(tank.QuantumFuel, 2)
+                : null,
+            Oxygen: Breath(frame));
     }
+
+    /// <summary>L'oxygène dans le sang du pilote. Une jauge sans maximum ne dit rien.</summary>
+    private static float? Breath(TelemetryStreamResponse frame) =>
+        frame.Actor?.Vitals?.Oxygen is { Max: > 0 } oxygen ? MathF.Round(oxygen.Current / oxygen.Max, 2) : null;
 
     /// <summary>
     /// Clignotant ou fixe, un voyant dit la même gravité. « Éteint » n'est pas une alerte : c'est un

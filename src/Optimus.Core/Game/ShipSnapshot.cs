@@ -48,6 +48,9 @@ public enum ShipMasterMode
 /// <param name="Shape">La silhouette qui le représente.</param>
 /// <param name="Faces">Les boucliers face par face, ou <c>null</c> s'il n'en a pas.</param>
 /// <param name="Alerts">Les voyants de panne allumés.</param>
+/// <param name="HydrogenFuel">Le réservoir d'hydrogène, entre 0 et 1.</param>
+/// <param name="QuantumFuel">Le réservoir quantum, ou <c>null</c> si le vaisseau n'en a pas.</param>
+/// <param name="Oxygen">L'oxygène dans le sang du pilote, entre 0 et 1. Connu même à pied.</param>
 public sealed record ShipSnapshot(
     string VehicleName = "",
     bool InGame = false,
@@ -75,7 +78,10 @@ public sealed record ShipSnapshot(
     int? QuantumEta = null,
     ShipShape Shape = ShipShape.Multirole,
     ShieldFaces? Faces = null,
-    ShipAlerts Alerts = default)
+    ShipAlerts Alerts = default,
+    float? HydrogenFuel = null,
+    float? QuantumFuel = null,
+    float? Oxygen = null)
 {
     /// <summary>Rien d'observé. Ce que vaut la télémétrie éteinte, ou coupée.</summary>
     public static ShipSnapshot Nothing { get; } = new();

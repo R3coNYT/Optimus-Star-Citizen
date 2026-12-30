@@ -213,6 +213,22 @@ public sealed class SettingsWriterTests : IDisposable
 
         Assert.True(reloaded.Enabled);
         Assert.Equal(3000, reloaded.Port);
+        Assert.Equal(Core.Game.ShipAlarm.None, reloaded.MutedAlerts);
+    }
+
+    [Fact]
+    public void Les_alertes_coupees_le_restent()
+    {
+        const Core.Game.ShipAlarm muted = Core.Game.ShipAlarm.Quantum | Core.Game.ShipAlarm.Missile;
+        string path = Copy(Path.Combine("data", "profiles", "default.json"), "profile.json");
+
+        SettingsWriter.SaveTelemetry(path, new Core.Game.TelemetrySettings(true, MutedAlerts: muted));
+
+        Assert.Equal(muted, ProfileLoader.Load(path).Value.Telemetry!.MutedAlerts);
+
+        // Un nom que cette version ne connait pas ne coupe rien d'autre que lui-meme.
+        File.WriteAllText(path, """{ "id": "x", "telemetry": { "muted_alerts": ["laser", 3, "hull"] } }""");
+        Assert.Equal(Core.Game.ShipAlarm.Hull, ProfileLoader.Load(path).Value.Telemetry!.MutedAlerts);
     }
 
     private string Copy(string relative, string name)

@@ -24,6 +24,15 @@ public sealed class WindowsTtsProvider : ITextToSpeechProvider
     private readonly SpeechSynthesizer _synthesizer = new();
     private readonly MediaPlayer _player = new();
     private readonly SemaphoreSlim _speaking = new(1, 1);
+    /// <summary>La phrase en train d'être lue, pour pouvoir la couper.</summary>
+    private volatile TaskCompletionSource? _playing;
+
+    /// <summary>
+    /// Combien de fois on a coupé la parole. Une phrase demandée avant la dernière coupure ne se
+    /// dira pas, même si elle attendait son tour ou se préparait encore.
+    /// </summary>
+    private volatile int _cuts;
+
     private bool _disposed;
 
     public string Id => "windows-onecore";
@@ -56,6 +65,7 @@ public sealed class WindowsTtsProvider : ITextToSpeechProvider
 
         // Une seule réplique à la fois : deux voix qui se chevauchent sont inintelligibles.
         // Le futur ordonnanceur de parole (multi-copilotes, V2) prendra le relais ici.
+        int cuts = _cuts;
         await _speaking.WaitAsync(cancellationToken).ConfigureAwait(false);
 
         try
@@ -79,9 +89,15 @@ public sealed class WindowsTtsProvider : ITextToSpeechProvider
 
             _player.MediaEnded += OnEnded;
             _player.MediaFailed += OnFailed;
+            _playing = completion;
 
             try
             {
+                if (cuts != _cuts)
+                {
+                    return;
+                }
+
                 _player.Source = MediaSource.CreateFromStream(stream, stream.ContentType);
                 _player.Play();
 
@@ -92,6 +108,7 @@ public sealed class WindowsTtsProvider : ITextToSpeechProvider
             }
             finally
             {
+                _playing = null;
                 _player.MediaEnded -= OnEnded;
                 _player.MediaFailed -= OnFailed;
             }
@@ -107,7 +124,11 @@ public sealed class WindowsTtsProvider : ITextToSpeechProvider
         // Interruption immédiate : c'est ce qui permettra au pilote de couper la parole du
         // copilote quand il reprend le micro (barge-in).
         _player.Pause();
-        _player.Source = null;
+
+        // Mettre le lecteur en pause ne suffit pas : la lecture ne finirait jamais, et celui qui
+        // attend la fin de la phrase bloquerait toutes les suivantes.
+        Interlocked.Increment(ref _cuts);
+        _playing?.TrySetResult();
         return Task.CompletedTask;
     }
 

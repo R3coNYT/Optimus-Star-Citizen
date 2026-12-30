@@ -59,6 +59,9 @@ public sealed class OptimusRuntime : IAsyncDisposable
     private WindowsGrammarListener? _listener;
     private PushToTalkWatcher? _pushToTalk;
 
+    private readonly ShipWatch _watch = new();
+    private readonly AlertAnnouncer _announcer;
+
     private CommandDefinition? _pending;
     private string? _pendingUtterance;
     private CommandPolarity _pendingPolarity;
@@ -108,6 +111,8 @@ public sealed class OptimusRuntime : IAsyncDisposable
         // gratuite. Un lien eteint repond null a tout, et les croyances gardent la main sans que
         // personne ait a le savoir.
         Telemetry = new TelemetryLink();
+        _announcer = new AlertAnnouncer(SpeakAlertAsync);
+        Telemetry.Changed += OnShipSeen;
 
         _engine = SimulationMode ? Simulation : new SendInputEngine();
         _executor = BuildExecutor();
@@ -1088,6 +1093,42 @@ public sealed class OptimusRuntime : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Le vaisseau a changé : y a-t-il de quoi alerter ?
+    ///
+    /// Rien ici ne mène au clavier, et c'est voulu : la licence de CIG laisse la télémétrie nourrir
+    /// un affichage ou une voix, jamais une action de jeu.
+    /// </summary>
+    private void OnShipSeen(object? sender, EventArgs e)
+    {
+        IReadOnlyList<ShipCall> calls;
+
+        lock (_watch)
+        {
+            calls = _watch.See(Telemetry.Snapshot, DateTimeOffset.UtcNow);
+        }
+
+        // Le tri vient après l'observation : couper une alerte puis la rallumer ne doit pas faire
+        // surgir un danger vieux de dix minutes.
+        ShipAlarm muted = (User.Telemetry ?? TelemetrySettings.Disabled).MutedAlerts;
+        _ = _announcer.Announce(calls.Where(c => !muted.HasFlag(c.Alarm)).ToArray());
+    }
+
+    private async Task SpeakAlertAsync(ShipCall call)
+    {
+        // Un missile n'attend pas la fin d'une phrase. Le reste, si.
+        if (call.Alarm == ShipAlarm.Missile)
+        {
+            await Speech.StopAsync().ConfigureAwait(false);
+        }
+
+        string text = GeneratedPhrases.ForAlarm(call, Copilot.Language);
+        DiagnosticLog.Info($"alert · {call.Alarm}", text);
+        Report(new SessionActivity(null, null, text, []));
+
+        await SpeakAsync(text).ConfigureAwait(false);
+    }
+
     /// <summary>Prononce un texte libre, sans passer par le catalogue de répliques.</summary>
     private async Task SpeakAsync(string text)
     {
@@ -1524,6 +1565,7 @@ public sealed class OptimusRuntime : IAsyncDisposable
             Api = null;
         }
 
+        Telemetry.Changed -= OnShipSeen;
         await Telemetry.DisposeAsync().ConfigureAwait(false);
         Shop.Dispose();
 

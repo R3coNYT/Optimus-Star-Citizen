@@ -65,6 +65,7 @@ public sealed class SettingsViewModel : ObservableObject
     private int _apiRate = 30;
     private bool _telemetryEnabled;
     private string _telemetryPassphrase = string.Empty;
+    private Core.Game.ShipAlarm _mutedAlerts;
     private bool _dirty;
     private string? _language;
 
@@ -638,6 +639,25 @@ public sealed class SettingsViewModel : ObservableObject
         set => Track(ref _telemetryPassphrase, value ?? string.Empty);
     }
 
+    public bool AlertMissile { get => Hears(Core.Game.ShipAlarm.Missile); set => Hear(Core.Game.ShipAlarm.Missile, value); }
+
+    public bool AlertShields { get => Hears(Core.Game.ShipAlarm.Shields); set => Hear(Core.Game.ShipAlarm.Shields, value); }
+
+    public bool AlertHull { get => Hears(Core.Game.ShipAlarm.Hull); set => Hear(Core.Game.ShipAlarm.Hull, value); }
+
+    public bool AlertOxygen { get => Hears(Core.Game.ShipAlarm.Oxygen); set => Hear(Core.Game.ShipAlarm.Oxygen, value); }
+
+    public bool AlertHydrogen { get => Hears(Core.Game.ShipAlarm.Hydrogen); set => Hear(Core.Game.ShipAlarm.Hydrogen, value); }
+
+    public bool AlertQuantum { get => Hears(Core.Game.ShipAlarm.Quantum); set => Hear(Core.Game.ShipAlarm.Quantum, value); }
+
+    private bool Hears(Core.Game.ShipAlarm alarm) => !_mutedAlerts.HasFlag(alarm);
+
+    private void Hear(
+        Core.Game.ShipAlarm alarm, bool heard,
+        [System.Runtime.CompilerServices.CallerMemberName] string? property = null) =>
+        Track(ref _mutedAlerts, heard ? _mutedAlerts & ~alarm : _mutedAlerts | alarm, property);
+
     /// <summary>
     /// Où en est réellement le lien, et non ce que le réglage demande.
     ///
@@ -891,6 +911,7 @@ public sealed class SettingsViewModel : ObservableObject
             _runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled;
 
         _telemetryEnabled = telemetry.Enabled;
+        _mutedAlerts = telemetry.MutedAlerts;
         _telemetryPassphrase = Optimus.Infrastructure.Game.TelemetryVault.Load() ?? string.Empty;
 
         AiSettings ai = _runtime.User.Ai ?? AiSettings.Disabled;
@@ -968,7 +989,8 @@ public sealed class SettingsViewModel : ObservableObject
         // aurait besoin d'en changer saura editer son profil. On reconduit donc celui du fichier.
         SettingsWriter.SaveTelemetry(_runtime.ProfilePath, new Core.Game.TelemetrySettings(
             TelemetryEnabled,
-            (_runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled).Port));
+            (_runtime.User.Telemetry ?? Core.Game.TelemetrySettings.Disabled).Port,
+            _mutedAlerts));
 
         SettingsWriter.SaveAi(_runtime.ProfilePath, new AiSettings(
             AiEnabled, AiProvider.Trim(), AiEndpoint.Trim(), AiModel.Trim(), Math.Max(1, AiBudget)));
@@ -1324,6 +1346,8 @@ public sealed class SettingsViewModel : ObservableObject
             nameof(ApiTokenSecret), nameof(ApiState), nameof(ApiExplanation),
             nameof(TelemetryEnabled), nameof(TelemetryPassphrase), nameof(TelemetryState),
             nameof(TelemetryExplanation),
+            nameof(AlertMissile), nameof(AlertShields), nameof(AlertHull),
+            nameof(AlertOxygen), nameof(AlertHydrogen), nameof(AlertQuantum),
             nameof(AiEnabled), nameof(AiProvider), nameof(AiEndpoint), nameof(AiModel),
             nameof(AiBudget), nameof(AiExplanation), nameof(AiProbe),
         })

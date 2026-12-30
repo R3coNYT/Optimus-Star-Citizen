@@ -154,7 +154,28 @@ public static class ProfileLoader
 
         return new Game.TelemetrySettings(
             GetBool(telemetry, "enabled") ?? false,
-            GetInt(telemetry, "port") ?? Game.TelemetrySettings.Disabled.Port);
+            GetInt(telemetry, "port") ?? Game.TelemetrySettings.Disabled.Port,
+            ReadAlarms(telemetry));
+    }
+
+    /// <summary>Les alertes coupées, par leur nom. Un nom inconnu est ignoré.</summary>
+    private static Game.ShipAlarm ReadAlarms(JsonElement telemetry)
+    {
+        Game.ShipAlarm muted = Game.ShipAlarm.None;
+
+        if (telemetry.TryGetProperty("muted_alerts", out JsonElement names) && names.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement name in names.EnumerateArray())
+            {
+                if (name.ValueKind == JsonValueKind.String
+                    && Enum.TryParse(name.GetString(), ignoreCase: true, out Game.ShipAlarm alarm))
+                {
+                    muted |= alarm;
+                }
+            }
+        }
+
+        return muted;
     }
 
     private static Api.ApiSettings ReadApi(JsonElement root)

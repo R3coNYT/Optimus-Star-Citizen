@@ -61,6 +61,15 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
     private TaskCompletionSource? _ready;
     private string? _loadedVoice;
     private double _loadedRate = double.NaN;
+    /// <summary>La phrase en train d'être lue, pour pouvoir la couper.</summary>
+    private volatile TaskCompletionSource? _playing;
+
+    /// <summary>
+    /// Combien de fois on a coupé la parole. Une phrase demandée avant la dernière coupure ne se
+    /// dira pas, même si elle attendait son tour ou se préparait encore.
+    /// </summary>
+    private volatile int _cuts;
+
     private bool _disposed;
 
     /// <param name="expectedRate">
@@ -106,10 +115,16 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
             return;
         }
 
+        int cuts = _cuts;
         await _speaking.WaitAsync(cancellationToken).ConfigureAwait(false);
 
         try
         {
+            if (cuts != _cuts)
+            {
+                return;
+            }
+
             Process piper = await EnsureRunningAsync(request.VoiceId, request.Rate, cancellationToken)
                 .ConfigureAwait(false);
 
@@ -117,7 +132,7 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
 
             try
             {
-                await PlayAsync(wave, request.Volume, cancellationToken).ConfigureAwait(false);
+                await PlayAsync(wave, request.Volume, cuts, cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -133,7 +148,11 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
     public Task StopAsync(CancellationToken cancellationToken = default)
     {
         _player.Pause();
-        _player.Source = null;
+
+        // Mettre le lecteur en pause ne suffit pas : la lecture ne finirait jamais, et celui qui
+        // attend la fin de la phrase bloquerait toutes les suivantes.
+        Interlocked.Increment(ref _cuts);
+        _playing?.TrySetResult();
         return Task.CompletedTask;
     }
 
@@ -280,7 +299,7 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
                 $"Piper announces “{wave}”, which does not exist. Is the folder writable?");
     }
 
-    private async Task PlayAsync(string wave, double volume, CancellationToken cancellationToken)
+    private async Task PlayAsync(string wave, double volume, int cuts, CancellationToken cancellationToken)
     {
         TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -291,9 +310,15 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
 
         _player.MediaEnded += OnEnded;
         _player.MediaFailed += OnFailed;
+        _playing = completion;
 
         try
         {
+            if (cuts != _cuts)
+            {
+                return;
+            }
+
             // Piper n'a pas de reglage de volume : c'est le lecteur qui s'en charge.
             _player.Volume = Math.Clamp(volume, 0.0, 1.0);
             _player.Source = MediaSource.CreateFromUri(new Uri(wave));
@@ -306,6 +331,7 @@ public sealed class PiperTtsProvider : ITextToSpeechProvider
         }
         finally
         {
+            _playing = null;
             _player.MediaEnded -= OnEnded;
             _player.MediaFailed -= OnFailed;
 

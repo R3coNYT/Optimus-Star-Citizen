@@ -83,6 +83,18 @@ the readings.
   for Optimus; the game's models belong to CIG. An unknown ship gets the multirole figure.
 - Too narrow a window hides the figure, never the readings. Telemetry off, nothing of this exists.
 
+**Spoken alerts, when telemetry is on.** Optimus speaks up on its own for six dangers, most urgent first:
+incoming missile, shields at zero, hull below 30%, oxygen below 50%, hydrogen at 20%, quantum fuel at
+20%. Each has its own checkbox in the settings.
+
+- **An alert speaks, it never presses a key.** CIG's licence allows no more.
+- **No alert may sound like a command**, because the microphone hears the speakers. “Shields down” would
+  toggle the shields and “quantum fuel” would engage the jump, hence “Protection lost” and “Jump fuel
+  low”. A test compares every alert with the whole catalogue.
+- **Said once**, then silent until the danger has really passed. Shields the game switches off for
+  navigation are not a loss.
+- A missile cuts off whatever Optimus is saying. An alert that waited more than eight seconds is dropped.
+
 ### 2. COMMANDS — *the catalogue (a direct answer to `commandes.php`)*
 
 ```

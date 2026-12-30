@@ -278,8 +278,15 @@
   <sys:String x:Key="Settings.TELEMETRIEDUJEU">GAME TELEMETRY</sys:String>
   <sys:String x:Key="Settings.TelemetryUse">Read the ship's real state</sys:String>
   <sys:String x:Key="Settings.PhraseDePasse">Passphrase</sys:String>
+  <sys:String x:Key="Settings.Alerts">Optimus warns you out loud. It speaks, it never presses a key.</sys:String>
+  <sys:String x:Key="Settings.AlertMissile">Incoming missile</sys:String>
+  <sys:String x:Key="Settings.AlertShields">Shields at zero</sys:String>
+  <sys:String x:Key="Settings.AlertHull">Hull below 30%</sys:String>
+  <sys:String x:Key="Settings.AlertOxygen">Oxygen below 50%</sys:String>
+  <sys:String x:Key="Settings.AlertHydrogen">Hydrogen at 20%</sys:String>
+  <sys:String x:Key="Settings.AlertQuantum">Quantum fuel at 20%</sys:String>
   <sys:String x:Key="Settings.TelemetryHowTo">In the game: Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. The passphrase appears just below it. It is encrypted to the current Windows account, never written into your profiles.</sys:String>
-  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, master mode. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, fuel, master mode, along with your position and your oxygen. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffExplanation">Off. Optimus assumes toggle states from the ones it switched itself — exactly as it always has. Nothing to install, nothing to set up in the game. Turn it on to trade those assumptions for measurements.</sys:String>
   <sys:String x:Key="Settings.TelemetryOff">Off.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffPendingSave">Off. Save to start it.</sys:String>

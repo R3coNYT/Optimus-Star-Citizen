@@ -165,6 +165,10 @@ public static class SettingsWriter
 
             telemetry["enabled"] = settings.Enabled;
             telemetry["port"] = settings.Port;
+            telemetry["muted_alerts"] = new JsonArray(Enum.GetValues<Game.ShipAlarm>()
+                .Where(a => a != Game.ShipAlarm.None && settings.MutedAlerts.HasFlag(a))
+                .Select(a => (JsonNode)a.ToString().ToLowerInvariant())
+                .ToArray());
         });
     }
 

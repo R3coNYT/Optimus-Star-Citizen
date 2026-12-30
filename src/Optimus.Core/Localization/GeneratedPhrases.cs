@@ -15,6 +15,34 @@ namespace Optimus.Core.Localization;
 /// </summary>
 public static class GeneratedPhrases
 {
+    /// <summary>
+    /// Ce qu'Optimus dit quand il alerte. Une seule phrase par danger, toujours la même, à l'inverse
+    /// des répliques : une alerte se reconnaît à l'oreille avant d'être comprise.
+    ///
+    /// <b>« Protection perdue », et surtout pas « boucliers à terre » :</b> le micro entend les
+    /// haut-parleurs, et « boucliers » est un ordre qui les bascule. De même, « quantum »
+    /// engage le saut. Un essai refuse toute alerte qui
+    /// ressemble à une commande. C'est aussi pourquoi ces textes ne sont pas dans les répliques, que
+    /// chacun peut modifier.
+    /// </summary>
+    public static string ForAlarm(Game.ShipCall call, string? language)
+    {
+        bool english = Language.Resolve(language) == Language.English;
+
+        return call.Alarm switch
+        {
+            Game.ShipAlarm.Missile => english ? "Missile incoming!" : "Missile en approche !",
+            Game.ShipAlarm.Shields => english ? "Protection lost!" : "Protection perdue !",
+            Game.ShipAlarm.Hull => english ? $"Hull critical, {call.Percent}%." : $"Coque critique, {call.Percent} %.",
+            Game.ShipAlarm.Oxygen => english ? $"Oxygen low, {call.Percent}%." : $"Oxygène bas, {call.Percent} %.",
+            Game.ShipAlarm.Hydrogen => english ? $"Hydrogen low, {call.Percent}%." : $"Hydrogène bas, {call.Percent} %.",
+            Game.ShipAlarm.Quantum => english
+                ? $"Jump fuel low, {call.Percent}%."
+                : $"Réserve de saut basse, {call.Percent} %.",
+            _ => string.Empty,
+        };
+    }
+
     /// <summary>Les façons de demander un autre copilote.</summary>
     public static IReadOnlyList<string> ForCopilot(string name, string? language)
     {

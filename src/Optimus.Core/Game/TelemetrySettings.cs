@@ -21,7 +21,12 @@ namespace Optimus.Core.Game;
 /// Port du service, sur la boucle locale. 2942 est celui qu'annonce le .proto de CIG ; le réglage
 /// existe parce que rien ne garantit qu'il ne bougera pas, pas parce qu'on s'attend à en changer.
 /// </param>
-public sealed record TelemetrySettings(bool Enabled = false, int Port = 2942)
+/// <param name="MutedAlerts">
+/// Les alertes que le pilote ne veut pas entendre. On retient celles qu'il coupe, et non celles
+/// qu'il garde : une alerte ajoutée plus tard se fera entendre sans qu'il ait à la découvrir.
+/// </param>
+public sealed record TelemetrySettings(
+    bool Enabled = false, int Port = 2942, ShipAlarm MutedAlerts = ShipAlarm.None)
 {
     /// <summary>Le défaut : Optimus tel qu'il était avant la télémétrie.</summary>
     public static TelemetrySettings Disabled { get; } = new();

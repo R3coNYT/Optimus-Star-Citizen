@@ -900,6 +900,19 @@
 
                     <TextBlock Text="{DynamicResource Settings.TelemetryHowTo}" Style="{StaticResource Hint}"
                                Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                    <StackPanel Margin="0,12,0,8" IsEnabled="{Binding TelemetryEnabled}">
+                      <TextBlock Text="{DynamicResource Settings.Alerts}" Style="{StaticResource Hint}"
+                                 Margin="0,0,0,4" TextWrapping="Wrap" />
+                      <UniformGrid Columns="2">
+                        <CheckBox IsChecked="{Binding AlertMissile}" Content="{DynamicResource Settings.AlertMissile}" />
+                        <CheckBox IsChecked="{Binding AlertShields}" Content="{DynamicResource Settings.AlertShields}" />
+                        <CheckBox IsChecked="{Binding AlertHull}" Content="{DynamicResource Settings.AlertHull}" />
+                        <CheckBox IsChecked="{Binding AlertOxygen}" Content="{DynamicResource Settings.AlertOxygen}" />
+                        <CheckBox IsChecked="{Binding AlertHydrogen}" Content="{DynamicResource Settings.AlertHydrogen}" />
+                        <CheckBox IsChecked="{Binding AlertQuantum}" Content="{DynamicResource Settings.AlertQuantum}" />
+                      </UniformGrid>
+                    </StackPanel>
                     <TextBlock Text="{Binding TelemetryState}" Style="{StaticResource Hint}"
                                Foreground="{StaticResource Accent}" />
                   </StackPanel>

@@ -109,4 +109,25 @@ public sealed class TelemetryLocationTests
 
         Assert.Equal((ShipShape.Ground, null), (read.Shape, read.Faces));
     }
+
+    [Fact]
+    public void Les_reservoirs_et_l_oxygene_se_lisent()
+    {
+        TelemetryStreamResponse frame = Frame(GameState.InGame);
+        frame.Actor ??= new();
+        frame.Actor.Vitals = new() { Oxygen = new() { Current = 45f, Max = 100f } };
+
+        // A pied : l'oxygene, et rien d'autre.
+        ShipSnapshot walking = TelemetryMapping.Read(frame);
+        Assert.Equal((0.45f, null, null), (walking.Oxygen, walking.HydrogenFuel, walking.QuantumFuel));
+
+        frame.Vehicle = new() { State = new() { Flight = new() { Instruments = new() { HydrogenFuel = 0.604f } } } };
+        ShipSnapshot flying = TelemetryMapping.Read(frame);
+        Assert.Equal((0.45f, 0.6f, null), (flying.Oxygen, flying.HydrogenFuel, flying.QuantumFuel));
+
+        frame.Vehicle.State.Flight.Instruments.QuantumFuel = 0.25f;
+        frame.Actor.Vitals.Oxygen.Max = 0;
+        flying = TelemetryMapping.Read(frame);
+        Assert.Equal((null, 0.25f), (flying.Oxygen, flying.QuantumFuel));
+    }
 }
