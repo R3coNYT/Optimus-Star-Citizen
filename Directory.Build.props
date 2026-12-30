@@ -28,7 +28,7 @@
     <NeutralLanguage>en-US</NeutralLanguage>
     <Company>Optimus</Company>
     <Product>Optimus</Product>
-    <Version>0.1.24</Version>
+    <Version>0.1.25</Version>
   </PropertyGroup>
 
 </Project>
