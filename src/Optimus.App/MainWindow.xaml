@@ -1097,6 +1097,53 @@
                                Text="{DynamicResource Settings.LEssaiEmploieReglages}" />
                   </StackPanel>
                 </ContentControl>
+
+                <ContentControl Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.CARACTERE}" Style="{StaticResource Label}" />
+
+                    <TextBlock Margin="0,6,0,0" FontSize="12">
+                      <Run Text="{DynamicResource Settings.Formalite}" /><Run Text="  " /><Run Text="{Binding Formality}" FontFamily="Consolas" />
+                    </TextBlock>
+                    <Slider Value="{Binding Formality}" Minimum="0" Maximum="100" TickFrequency="1" />
+
+                    <TextBlock Margin="0,6,0,0" FontSize="12">
+                      <Run Text="{DynamicResource Settings.Humour}" /><Run Text="  " /><Run Text="{Binding Humor}" FontFamily="Consolas" />
+                    </TextBlock>
+                    <Slider Value="{Binding Humor}" Minimum="0" Maximum="100" TickFrequency="1" />
+
+                    <TextBlock Margin="0,6,0,0" FontSize="12">
+                      <Run Text="{DynamicResource Settings.Ironie}" /><Run Text="  " /><Run Text="{Binding Sarcasm}" FontFamily="Consolas" />
+                    </TextBlock>
+                    <Slider Value="{Binding Sarcasm}" Minimum="0" Maximum="100" TickFrequency="1" />
+
+                    <TextBlock Margin="0,6,0,0" FontSize="12">
+                      <Run Text="{DynamicResource Settings.Chaleur}" /><Run Text="  " /><Run Text="{Binding Warmth}" FontFamily="Consolas" />
+                    </TextBlock>
+                    <Slider Value="{Binding Warmth}" Minimum="0" Maximum="100" TickFrequency="1" />
+
+                    <TextBlock Margin="0,6,0,0" FontSize="12">
+                      <Run Text="{DynamicResource Settings.Calme}" /><Run Text="  " /><Run Text="{Binding Calmness}" FontFamily="Consolas" />
+                    </TextBlock>
+                    <Slider Value="{Binding Calmness}" Minimum="0" Maximum="100" TickFrequency="1" />
+
+                    <TextBlock Margin="0,6,0,0" FontSize="12">
+                      <Run Text="{DynamicResource Settings.Verbosite}" /><Run Text="  " /><Run Text="{Binding Verbosity}" FontFamily="Consolas" />
+                    </TextBlock>
+                    <Slider Value="{Binding Verbosity}" Minimum="0" Maximum="100" TickFrequency="1" />
+                    <TextBlock Text="{Binding VerbosityEffect}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                  </StackPanel>
+                </ContentControl>
+
+                <ContentControl Style="{StaticResource Card}">
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.CADONNE}" Style="{StaticResource Label}" />
+                    <TextBlock Text="{Binding Preview}" FontStyle="Italic" LineHeight="22"
+                               Foreground="{StaticResource Accent}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="{DynamicResource Settings.TroisRepliquesTireesVrai}" />
+                  </StackPanel>
+                </ContentControl>
               </StackPanel>
 
               <StackPanel Grid.Column="1" Margin="8,0,0,0">
@@ -1266,53 +1313,6 @@
                             Margin="0,12,0,0" HorizontalAlignment="Left" />
                     <TextBlock Text="{Binding AiProbe}" Style="{StaticResource Hint}"
                                Foreground="{StaticResource Warn}" />
-                  </StackPanel>
-                </ContentControl>
-
-                <ContentControl Style="{StaticResource Card}">
-                  <StackPanel>
-                    <TextBlock Text="{DynamicResource Settings.CARACTERE}" Style="{StaticResource Label}" />
-
-                    <TextBlock Margin="0,6,0,0" FontSize="12">
-                      <Run Text="{DynamicResource Settings.Formalite}" /><Run Text="  " /><Run Text="{Binding Formality}" FontFamily="Consolas" />
-                    </TextBlock>
-                    <Slider Value="{Binding Formality}" Minimum="0" Maximum="100" TickFrequency="1" />
-
-                    <TextBlock Margin="0,6,0,0" FontSize="12">
-                      <Run Text="{DynamicResource Settings.Humour}" /><Run Text="  " /><Run Text="{Binding Humor}" FontFamily="Consolas" />
-                    </TextBlock>
-                    <Slider Value="{Binding Humor}" Minimum="0" Maximum="100" TickFrequency="1" />
-
-                    <TextBlock Margin="0,6,0,0" FontSize="12">
-                      <Run Text="{DynamicResource Settings.Ironie}" /><Run Text="  " /><Run Text="{Binding Sarcasm}" FontFamily="Consolas" />
-                    </TextBlock>
-                    <Slider Value="{Binding Sarcasm}" Minimum="0" Maximum="100" TickFrequency="1" />
-
-                    <TextBlock Margin="0,6,0,0" FontSize="12">
-                      <Run Text="{DynamicResource Settings.Chaleur}" /><Run Text="  " /><Run Text="{Binding Warmth}" FontFamily="Consolas" />
-                    </TextBlock>
-                    <Slider Value="{Binding Warmth}" Minimum="0" Maximum="100" TickFrequency="1" />
-
-                    <TextBlock Margin="0,6,0,0" FontSize="12">
-                      <Run Text="{DynamicResource Settings.Calme}" /><Run Text="  " /><Run Text="{Binding Calmness}" FontFamily="Consolas" />
-                    </TextBlock>
-                    <Slider Value="{Binding Calmness}" Minimum="0" Maximum="100" TickFrequency="1" />
-
-                    <TextBlock Margin="0,6,0,0" FontSize="12">
-                      <Run Text="{DynamicResource Settings.Verbosite}" /><Run Text="  " /><Run Text="{Binding Verbosity}" FontFamily="Consolas" />
-                    </TextBlock>
-                    <Slider Value="{Binding Verbosity}" Minimum="0" Maximum="100" TickFrequency="1" />
-                    <TextBlock Text="{Binding VerbosityEffect}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
-                  </StackPanel>
-                </ContentControl>
-
-                <ContentControl Style="{StaticResource Card}">
-                  <StackPanel>
-                    <TextBlock Text="{DynamicResource Settings.CADONNE}" Style="{StaticResource Label}" />
-                    <TextBlock Text="{Binding Preview}" FontStyle="Italic" LineHeight="22"
-                               Foreground="{StaticResource Accent}" TextWrapping="Wrap" />
-                    <TextBlock Style="{StaticResource Hint}"
-                               Text="{DynamicResource Settings.TroisRepliquesTireesVrai}" />
                   </StackPanel>
                 </ContentControl>
               </StackPanel>
