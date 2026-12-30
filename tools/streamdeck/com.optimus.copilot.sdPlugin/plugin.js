@@ -405,10 +405,20 @@ function read(reading) {
     : [value + '%', value >= 60 ? 'ok' : value >= 30 ? 'warn' : 'bad']);
 
   const from = ship && ship.in_vehicle ? ship : {};
+  // La sante et l'oxygene suivent le pilote : ils valent aussi a pied.
+  const pilot = ship || {};
+  const eta = from.quantum_eta;
 
   switch (reading) {
     case 'health': return ['CONDITION'].concat(level(from.health));
     case 'shield_level': return ['SHIELDS'].concat(level(from.shield_level));
+    case 'hydrogen_fuel': return ['HYDROGEN'].concat(level(from.hydrogen_fuel));
+    case 'quantum_fuel': return ['JUMP FUEL'].concat(level(from.quantum_fuel));
+    case 'quantum_eta': return ['ARRIVAL'].concat(typeof eta !== 'number'
+      ? nothing
+      : [Math.floor(eta / 60) + ':' + String(eta % 60).padStart(2, '0'), 'active']);
+    case 'pilot_health': return ['HEALTH'].concat(level(pilot.pilot_health));
+    case 'oxygen': return ['OXYGEN'].concat(level(pilot.oxygen));
     case 'master_mode': return ['MODE'].concat(MODES[from.master_mode] || nothing);
     case 'gear': return ['GEAR'].concat(GEAR[from.gear] || nothing);
     default: return ['SHIP'].concat(from.name ? [from.name, 'active'] : nothing);

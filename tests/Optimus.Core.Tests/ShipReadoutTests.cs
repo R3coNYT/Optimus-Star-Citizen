@@ -87,6 +87,10 @@ public sealed class ShipReadoutTests
         {
             LightsOn = true, DoorsOpen = true, DoorsLocked = true, Powerplants = true, Engines = true,
             Weapons = true, ShieldGenerators = true, Health = 1, ShieldLevel = 1, QuantumActive = true,
+            HydrogenFuel = 1, QuantumFuel = 1, QuantumEta = 60, PilotHealth = 1, Oxygen = 1,
+            Alerts = new ShipAlerts(
+                ShipAlert.Minor, ShipAlert.Major, ShipAlert.Minor, ShipAlert.Major,
+                ShipAlert.Minor, ShipAlert.Major, ShipAlert.Minor, ShipAlert.Major),
         };
 
         IEnumerable<ShipSnapshot> cases =
@@ -105,5 +109,48 @@ public sealed class ShipReadoutTests
             .Distinct();
 
         Assert.All(keys, key => Assert.Contains($"x:Key=\"{key}\"", strings, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Les_reservoirs_et_l_heure_d_arrivee_s_affichent()
+    {
+        IReadOnlyList<ShipReadout> readouts = ShipReadout.From(Flying with
+        {
+            HydrogenFuel = 0.7f, QuantumFuel = 0.25f, QuantumActive = true, QuantumEta = 135,
+        });
+
+        Assert.Equal(
+            [
+                new("Ship.Hydrogen", null, 70, ReadoutTone.Nominal),
+                new("Ship.JumpFuel", null, 25, ReadoutTone.Critical),
+                new("Ship.Quantum", "Ship.Engaged", null, ReadoutTone.Active),
+                new("Ship.Arrival", null, null, ReadoutTone.Active, 135),
+            ],
+            readouts);
+
+        // Le jeu laisse parfois une heure d'arrivée derrière un saut fini.
+        Assert.Empty(ShipReadout.From(Flying with { QuantumEta = 135 }));
+    }
+
+    [Fact]
+    public void Un_vehicule_sans_reservoir_n_affiche_pas_zero()
+    {
+        Assert.Empty(ShipReadout.From(Flying with { Shape = ShipShape.Ground, HydrogenFuel = 0f }));
+        Assert.Equal(0, Assert.Single(ShipReadout.From(Flying with { HydrogenFuel = 0f })).Percent);
+    }
+
+    /// <summary>La santé et l'oxygène suivent le pilote, pas le vaisseau.</summary>
+    [Fact]
+    public void Le_pilote_se_lit_aussi_a_pied()
+    {
+        ShipSnapshot walking = ShipSnapshot.Nothing with { InGame = true, PilotHealth = 0.8f, Oxygen = 0.4f };
+        ShipReadout[] pilot =
+        [
+            new("Ship.PilotHealth", null, 80, ReadoutTone.Nominal),
+            new("Ship.Oxygen", null, 40, ReadoutTone.Attention),
+        ];
+
+        Assert.Equal(pilot, ShipReadout.From(walking));
+        Assert.Equal(pilot, ShipReadout.From(Flying with { PilotHealth = 0.8f, Oxygen = 0.4f }));
     }
 }

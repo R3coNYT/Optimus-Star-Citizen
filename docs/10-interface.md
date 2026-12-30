@@ -81,6 +81,7 @@ the readings.
   not reported, so it is not drawn.
 - **Six families, not two hundred models**: fighter, multirole, hauler, large, ground, bike. All drawn
   for Optimus; the game's models belong to CIG. An unknown ship gets the multirole figure.
+- Hydrogen, jump fuel and, during a jump, the time to arrival. Pilot health and oxygen stay on foot.
 - Too narrow a window hides the figure, never the readings. Telemetry off, nothing of this exists.
 
 **Spoken alerts, when telemetry is on.** Optimus speaks up on its own for six dangers, most urgent first:

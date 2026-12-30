@@ -19,7 +19,9 @@ public enum ReadoutTone
 /// <param name="LabelKey">Ce qui est mesuré.</param>
 /// <param name="ValueKey">L'état, en clé de traduction. Nul pour un pourcentage.</param>
 /// <param name="Percent">La valeur, de 0 à 100. Nulle pour un état.</param>
-public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent, ReadoutTone Tone)
+/// <param name="Seconds">Une durée, en secondes. Nulle pour tout le reste.</param>
+public sealed record ShipReadout(
+    string LabelKey, string? ValueKey, int? Percent, ReadoutTone Tone, int? Seconds = null)
 {
     /// <summary>
     /// Les indicateurs à montrer, dans l'ordre de lecture.
@@ -35,6 +37,7 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
 
         if (!ship.InVehicle)
         {
+            Pilot();
             return readouts;
         }
 
@@ -50,6 +53,8 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
 
         Level("Ship.Health", ship.Health);
         Level("Ship.ShieldLevel", ship.ShieldLevel);
+        Level("Ship.Hydrogen", HydrogenOf(ship));
+        Level("Ship.JumpFuel", ship.QuantumFuel);
 
         switch (ship.MasterMode)
         {
@@ -61,6 +66,11 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
         if (ship.QuantumActive)
         {
             Show("Ship.Quantum", "Ship.Engaged", ReadoutTone.Active);
+
+            if (ship.QuantumEta is int eta)
+            {
+                readouts.Add(new ShipReadout("Ship.Arrival", null, null, ReadoutTone.Active, eta));
+            }
         }
 
         Switch("Ship.Power", ship.Powerplants);
@@ -72,8 +82,16 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
         Switch("Ship.Locks", ship.DoorsLocked, "Ship.Locked", "Ship.Unlocked");
         Moving("Ship.Gear", ship.Gear);
         Moving("Ship.Vtol", ship.Vtol);
+        Pilot();
 
         return readouts;
+
+        // Ces deux-là suivent le pilote : ils valent à pied comme aux commandes.
+        void Pilot()
+        {
+            Level("Ship.PilotHealth", ship.PilotHealth);
+            Level("Ship.Oxygen", ship.Oxygen);
+        }
 
         void Show(string label, string value, ReadoutTone tone) =>
             readouts.Add(new ShipReadout(label, value, null, tone));
@@ -117,6 +135,15 @@ public sealed record ShipReadout(string LabelKey, string? ValueKey, int? Percent
             }
         }
     }
+
+    /// <summary>
+    /// L'hydrogène, ou <c>null</c> si le véhicule n'a pas de réservoir : le jeu rend alors zéro, ce
+    /// qui passerait pour une panne sèche.
+    /// </summary>
+    public static float? HydrogenOf(ShipSnapshot ship) =>
+        ship.Shape is ShipShape.Ground or ShipShape.Bike && ship.HydrogenFuel is null or 0
+            ? null
+            : ship.HydrogenFuel;
 
     /// <summary>La couleur d'une jauge, la même dans les cases et sur la silhouette.</summary>
     public static ReadoutTone ToneOf(int percent) => percent switch

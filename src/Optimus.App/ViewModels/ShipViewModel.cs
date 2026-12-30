@@ -30,8 +30,8 @@ public sealed class ShipViewModel(TelemetryLink link) : ObservableObject
     /// <summary>
     /// Relit le vaisseau. À appeler sur le fil de l'interface.
     ///
-    /// Ne refait les cases que si l'une d'elles a changé : le lien prévient jusqu'à quatre fois
-    /// par seconde, et reconstruire la liste pour rien la ferait clignoter.
+    /// Ne touche que les cases qui ont changé : pendant un saut, l'heure d'arrivée bouge chaque
+    /// seconde, et reconstruire toute la liste la ferait clignoter.
     /// </summary>
     public void Refresh()
     {
@@ -56,16 +56,30 @@ public sealed class ShipViewModel(TelemetryLink link) : ObservableObject
         _shown = fresh;
         _language = language;
 
-        Indicators.Clear();
-
-        foreach (ShipReadout readout in fresh)
+        for (int i = 0; i < fresh.Count; i++)
         {
-            Indicators.Add(new ShipIndicator(
-                Localization.Localizer.T(readout.LabelKey),
-                readout.ValueKey is string key
-                    ? Localization.Localizer.T(key)
-                    : string.Create(CultureInfo.InvariantCulture, $"{readout.Percent} %"),
-                readout.Tone));
+            ShipIndicator cell = new(Localization.Localizer.T(fresh[i].LabelKey), ValueOf(fresh[i]), fresh[i].Tone);
+
+            if (i == Indicators.Count)
+            {
+                Indicators.Add(cell);
+            }
+            else if (Indicators[i] != cell)
+            {
+                Indicators[i] = cell;
+            }
+        }
+
+        while (Indicators.Count > fresh.Count)
+        {
+            Indicators.RemoveAt(Indicators.Count - 1);
         }
     }
+
+    private static string ValueOf(ShipReadout readout) => readout switch
+    {
+        { ValueKey: string key } => Localization.Localizer.T(key),
+        { Seconds: int seconds } => string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"{readout.Percent} %"),
+    };
 }

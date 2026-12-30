@@ -56,12 +56,15 @@ change, four times a second at most.
 ```json
 { "type": "ship", "phase": "live", "in_vehicle": true, "name": "Aegis Avenger Titan",
   "states": { "ship.lights.toggle": true, "ship.doors.toggle": false },
-  "gear": "deployed", "master_mode": "scm", "health": 98, "shield_level": 100, "quantum": false }
+  "gear": "deployed", "master_mode": "scm", "health": 98, "shield_level": 100, "quantum": true,
+  "quantum_eta": 135, "hydrogen_fuel": 70, "quantum_fuel": 25, "pilot_health": 100, "oxygen": 100 }
 ```
 
 `states` is keyed by **command**, so a client lights a button without knowing which organ of the ship
 a command drives. A field the game did not fill is **absent**, never false. Only `phase: "live"`
 means anything is measured; `off`, `unconfigured`, `waiting` and `refused` come with an empty ship.
+`quantum_eta` is in seconds and only there during a jump. `pilot_health` and `oxygen` follow the pilot,
+so they are also there on foot.
 
 ### Routes
 

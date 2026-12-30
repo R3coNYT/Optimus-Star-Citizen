@@ -21,7 +21,12 @@ public sealed record ShipFrame(
     bool? Landed,
     int? Health,
     int? ShieldLevel,
-    bool? Quantum)
+    bool? Quantum,
+    int? QuantumEta,
+    int? HydrogenFuel,
+    int? QuantumFuel,
+    int? PilotHealth,
+    int? Oxygen)
 {
     public string Type => "ship";
 
@@ -42,6 +47,11 @@ public sealed record ShipFrame(
             ship.Landed,
             ShipReadout.ToPercent(ship.Health),
             ShipReadout.ToPercent(ship.ShieldLevel),
-            ship.InVehicle ? ship.QuantumActive : null);
+            ship.InVehicle ? ship.QuantumActive : null,
+            ship.QuantumActive ? ship.QuantumEta : null,
+            ShipReadout.ToPercent(ShipReadout.HydrogenOf(ship)),
+            ShipReadout.ToPercent(ship.QuantumFuel),
+            ShipReadout.ToPercent(ship.PilotHealth),
+            ShipReadout.ToPercent(ship.Oxygen));
     }
 }

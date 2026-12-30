@@ -37,8 +37,9 @@ internal static class TelemetryMapping
             {
                 InGame = inGame,
                 Location = inGame ? Where(frame) : null,
-                Oxygen = inGame ? Breath(frame) : null,
+                Oxygen = inGame ? Filled(frame.Actor?.Vitals?.Oxygen) : null,
                 Contract = inGame ? contract : null,
+                PilotHealth = inGame ? Filled(frame.Actor?.Vitals?.Health) : null,
             };
         }
 
@@ -93,13 +94,14 @@ internal static class TelemetryMapping
             QuantumFuel: vehicle.Flight?.Instruments is { HasQuantumFuel: true } tank
                 ? MathF.Round(tank.QuantumFuel, 2)
                 : null,
-            Oxygen: Breath(frame),
-            Contract: contract);
+            Oxygen: Filled(frame.Actor?.Vitals?.Oxygen),
+            Contract: contract,
+            PilotHealth: Filled(frame.Actor?.Vitals?.Health));
     }
 
-    /// <summary>L'oxygène dans le sang du pilote. Une jauge sans maximum ne dit rien.</summary>
-    private static float? Breath(TelemetryStreamResponse frame) =>
-        frame.Actor?.Vitals?.Oxygen is { Max: > 0 } oxygen ? MathF.Round(oxygen.Current / oxygen.Max, 2) : null;
+    /// <summary>Une jauge du pilote, entre 0 et 1. Sans maximum, elle ne dit rien.</summary>
+    private static float? Filled(Gauge? gauge) =>
+        gauge is { Max: > 0 } ? MathF.Round(gauge.Current / gauge.Max, 2) : null;
 
     /// <summary>
     /// Clignotant ou fixe, un voyant dit la même gravité. « Éteint » n'est pas une alerte : c'est un

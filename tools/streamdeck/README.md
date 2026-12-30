@@ -10,7 +10,7 @@ the real state of your ship when game telemetry is on.
 | **Emergency stop** | Cuts every command. Turns red while engaged. |
 | **Simulation** | Resolves and announces commands without touching the keyboard. |
 | **Run a command** | One command from the catalogue, with its guard and its spoken reply. |
-| **Ship status** | One live reading from the game: ship name, condition, shields, master mode or landing gear. |
+| **Ship status** | One live reading from the game: ship name, condition, shields, master mode, landing gear, hydrogen, jump fuel, time to arrival, pilot health or pilot oxygen. The last two also work on foot. |
 | **Speak** | Makes the copilot say a line out loud, in its own voice. |
 
 ## Why this and not a keyboard shortcut

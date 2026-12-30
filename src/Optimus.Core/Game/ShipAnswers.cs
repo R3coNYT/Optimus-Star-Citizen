@@ -73,11 +73,8 @@ public static class ShipAnswers
 
         IEnumerable<string> Tanks()
         {
-            // Un véhicule au sol n'a pas de réservoir, et le jeu rend alors zéro.
-            bool none = ship.Shape is ShipShape.Ground or ShipShape.Bike && ship.HydrogenFuel is null or 0;
-
             return Levels(
-                (Say("hydrogène", "hydrogen"), none ? null : ship.HydrogenFuel),
+                (Say("hydrogène", "hydrogen"), ShipReadout.HydrogenOf(ship)),
                 (Say("réserve de saut", "jump fuel"), ship.QuantumFuel));
         }
 

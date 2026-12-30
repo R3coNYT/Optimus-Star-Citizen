@@ -152,4 +152,61 @@ public sealed class ShipStreamTests : IAsyncLifetime
 
         return JsonDocument.Parse(buffer.AsMemory(0, received.Count)).RootElement.Clone();
     }
+
+    [Fact]
+    public async Task Les_releves_du_vaisseau_et_du_pilote_partent_aussi()
+    {
+        await NextShipAsync();
+        _link.Receive(Titan with
+        {
+            HydrogenFuel = 0.7f, QuantumFuel = 0.25f, QuantumActive = true, QuantumEta = 135,
+            PilotHealth = 0.8f, Oxygen = 0.9f,
+        });
+
+        JsonElement frame = await NextShipAsync();
+
+        Assert.Equal(
+            [70, 25, 135, 80, 90],
+            new[] { "hydrogen_fuel", "quantum_fuel", "quantum_eta", "pilot_health", "oxygen" }
+                .Select(name => frame.GetProperty(name).GetInt32()));
+
+        // A pied, le pilote reste ; le vaisseau s'efface.
+        await Task.Delay(300);
+        _link.Receive(ShipSnapshot.Nothing with { InGame = true, PilotHealth = 0.8f });
+        frame = await NextShipAsync();
+
+        Assert.Equal(80, frame.GetProperty("pilot_health").GetInt32());
+        Assert.False(frame.TryGetProperty("hydrogen_fuel", out _));
+        Assert.False(frame.TryGetProperty("quantum_eta", out _));
+    }
+
+    /// <summary>
+    /// Le plugin est en JavaScript : rien d'autre ne relie ce qu'il propose, ce qu'il dessine et ce
+    /// qu'Optimus envoie. Un nom changé d'un côté laisserait une touche muette sans une erreur.
+    /// </summary>
+    [Fact]
+    public async Task Chaque_releve_propose_par_le_plugin_existe_vraiment()
+    {
+        await NextShipAsync();
+        _link.Receive(Titan with
+        {
+            Gear = Deployment.Deployed, HydrogenFuel = 1f, QuantumFuel = 1f, QuantumActive = true,
+            QuantumEta = 60, PilotHealth = 1f, Oxygen = 1f,
+        });
+        JsonElement frame = await NextShipAsync();
+
+        string plugin = Path.Combine(
+            Optimus.Core.Tests.TestData.RepositoryRoot, "tools", "streamdeck", "com.optimus.copilot.sdPlugin");
+        string code = File.ReadAllText(Path.Combine(plugin, "plugin.js"));
+        string panel = File.ReadAllText(Path.Combine(plugin, "inspector.html"));
+        panel = panel[panel.IndexOf("id=\"reading\"", StringComparison.Ordinal)..];
+        panel = panel[..panel.IndexOf("</select>", StringComparison.Ordinal)];
+
+        string[] readings = System.Text.RegularExpressions.Regex.Matches(panel, "value=\"(\\w+)\"")
+            .Select(m => m.Groups[1].Value).ToArray();
+
+        Assert.Equal(10, readings.Length);
+        Assert.All(readings, reading => Assert.True(frame.TryGetProperty(reading, out _), $"{reading} n'est pas envoyé"));
+        Assert.All(readings.Skip(1), reading => Assert.Contains($"case '{reading}'", code, StringComparison.Ordinal));
+    }
 }

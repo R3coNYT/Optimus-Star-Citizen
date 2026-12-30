@@ -115,15 +115,17 @@ public sealed class TelemetryLocationTests
     {
         TelemetryStreamResponse frame = Frame(GameState.InGame);
         frame.Actor ??= new();
-        frame.Actor.Vitals = new() { Oxygen = new() { Current = 45f, Max = 100f } };
+        frame.Actor.Vitals = new() { Oxygen = new() { Current = 45f, Max = 100f }, Health = new() { Current = 60f, Max = 80f } };
 
         // A pied : l'oxygene, et rien d'autre.
         ShipSnapshot walking = TelemetryMapping.Read(frame);
         Assert.Equal((0.45f, null, null), (walking.Oxygen, walking.HydrogenFuel, walking.QuantumFuel));
+        Assert.Equal(0.75f, walking.PilotHealth);
 
         frame.Vehicle = new() { State = new() { Flight = new() { Instruments = new() { HydrogenFuel = 0.604f } } } };
         ShipSnapshot flying = TelemetryMapping.Read(frame);
         Assert.Equal((0.45f, 0.6f, null), (flying.Oxygen, flying.HydrogenFuel, flying.QuantumFuel));
+        Assert.Equal(0.75f, flying.PilotHealth);
 
         frame.Vehicle.State.Flight.Instruments.QuantumFuel = 0.25f;
         frame.Actor.Vitals.Oxygen.Max = 0;

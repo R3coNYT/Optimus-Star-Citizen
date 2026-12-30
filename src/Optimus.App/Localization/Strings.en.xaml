@@ -286,7 +286,7 @@
   <sys:String x:Key="Settings.AlertHydrogen">Hydrogen at 20%</sys:String>
   <sys:String x:Key="Settings.AlertQuantum">Quantum fuel at 20%</sys:String>
   <sys:String x:Key="Settings.TelemetryHowTo">In the game: Options ▸ Comms, FOIP, VR &amp; Head Tracking ▸ Game Telemetry = Yes. The passphrase appears just below it. It is encrypted to the current Windows account, never written into your profiles.</sys:String>
-  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, fuel, master mode, along with your position, your oxygen and your tracked contract. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine.</sys:String>
+  <sys:String x:Key="Settings.TelemetryOnExplanation">Optimus asks the game for its state instead of assuming it: lights, doors, power, shields, fuel, master mode, along with your position, your health, your oxygen and your tracked contract. “Lights off” then knows whether they are on, even if you flipped them at the keyboard. Reads nothing else, sends nothing, and never leaves this machine.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffExplanation">Off. Optimus assumes toggle states from the ones it switched itself — exactly as it always has. Nothing to install, nothing to set up in the game. Turn it on to trade those assumptions for measurements.</sys:String>
   <sys:String x:Key="Settings.TelemetryOff">Off.</sys:String>
   <sys:String x:Key="Settings.TelemetryOffPendingSave">Off. Save to start it.</sys:String>
@@ -416,6 +416,11 @@
   <sys:String x:Key="Ship.VAISSEAU">SHIP</sys:String>
   <sys:String x:Key="Ship.Health">Condition</sys:String>
   <sys:String x:Key="Ship.ShieldLevel">Shield charge</sys:String>
+  <sys:String x:Key="Ship.Hydrogen">Hydrogen</sys:String>
+  <sys:String x:Key="Ship.JumpFuel">Jump fuel</sys:String>
+  <sys:String x:Key="Ship.Arrival">Arrival in</sys:String>
+  <sys:String x:Key="Ship.PilotHealth">Pilot health</sys:String>
+  <sys:String x:Key="Ship.Oxygen">Oxygen</sys:String>
   <sys:String x:Key="Ship.Mode">Mode</sys:String>
   <sys:String x:Key="Ship.Navigation">Navigation</sys:String>
   <sys:String x:Key="Ship.Scm">Combat (SCM)</sys:String>
